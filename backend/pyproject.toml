@@ -1,0 +1,20 @@
+[project]
+name = "business-assistant-backend"
+version = "1.0.0"
+description = "MCP-based intelligent business assistant - backend"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "I"]
+ignore = ["UP046", "E501", "B008", "UP040", "B904", "UP047", "B905", "I001", "UP035", "E731", "B023"]
