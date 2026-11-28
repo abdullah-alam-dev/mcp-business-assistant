@@ -267,7 +267,8 @@ def _kill_mcp_children(db_path: Path) -> list[str]:
                "ForEach-Object { Stop-Process -Id $_.ProcessId -Force; $_.ProcessId }")
         return subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True,
                               timeout=60).stdout.split()
-    subprocess.run(["pkill", "-9", "-f", "-m app.mcp_server"], capture_output=True)
+    # Pattern must not start with "-" (pkill would parse it as an option); [.] avoids matching pkill itself.
+    subprocess.run(["pkill", "-9", "-f", "app[.]mcp_server"], capture_output=True)
     return ["killed"]
 
 

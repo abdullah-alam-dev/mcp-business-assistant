@@ -88,9 +88,10 @@ describe('critical journeys', () => {
     render(<App />)
     await userEvent.type(await screen.findByLabelText('Message'), 'Increase furniture prices by 5%')
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
-    expect(await screen.findByText(/I prepared the change/)).toBeInTheDocument()
+    // Wait for the COMPLETED answer (the badge only appears on 'done'); streamed nodes re-render until then.
+    expect(await screen.findByText('1/2 figures verified against cited data')).toBeInTheDocument()
+    expect(screen.getByText(/I prepared the change/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'T1' })).toBeInTheDocument()
-    expect(screen.getByText('1/2 figures verified against cited data')).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent('$9,999')
     expect(screen.getByText(/A different person must approve/)).toBeInTheDocument()
     const chatCall = calls.find((c) => c.url === '/api/chat')!
