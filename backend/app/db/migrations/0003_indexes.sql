@@ -1,0 +1,20 @@
+-- 0003: Indexes supporting the analytical access paths.
+CREATE INDEX idx_orders_customer_date ON orders(customer_id, order_date);
+CREATE INDEX idx_orders_date ON orders(order_date);
+CREATE INDEX idx_order_items_order ON order_items(order_id);
+CREATE INDEX idx_order_items_product ON order_items(product_id);
+CREATE INDEX idx_invoices_customer ON invoices(customer_id);
+CREATE INDEX idx_invoices_due_status ON invoices(status, due_date);
+CREATE INDEX idx_invoices_issue ON invoices(issue_date);
+CREATE INDEX idx_payments_invoice ON payments(invoice_id);
+CREATE INDEX idx_payments_date ON payments(payment_date);
+CREATE INDEX idx_expenses_date_cat ON expenses(expense_date, category);
+CREATE INDEX idx_products_category ON products(category);
+CREATE INDEX idx_products_supplier ON products(supplier_id);
+CREATE INDEX idx_approvals_status ON approval_requests(status, created_at);
+CREATE INDEX idx_approvals_requester ON approval_requests(requested_by);
+CREATE INDEX idx_audit_ts ON audit_logs(ts);
+CREATE INDEX idx_messages_conv ON messages(conversation_id, id);
+CREATE INDEX idx_conversations_user ON conversations(user_id, updated_at);
+CREATE INDEX idx_tool_exec_conv ON tool_executions(conversation_id, id);
+CREATE INDEX idx_sessions_user ON sessions(user_id);
