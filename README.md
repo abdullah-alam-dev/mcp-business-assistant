@@ -10,6 +10,7 @@
   <img alt="React" src="https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white">
   <br>
+  <a href="https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Backend tests" src="https://img.shields.io/badge/backend_tests-317_passing-brightgreen">
   <img alt="Coverage" src="https://img.shields.io/badge/coverage-91%25-brightgreen">
   <img alt="Browser E2E" src="https://img.shields.io/badge/Playwright_E2E-4%2F4_·_WCAG_AA-brightgreen?logo=playwright">
@@ -21,7 +22,7 @@
 Ask questions in plain English, get answers grounded in your database with every figure verified against its source,
 and propose changes that execute <b>only</b> after independent, cryptographically verified human approval.</p>
 
-> Badges show results measured locally on 2026-11-28 (see [verification reports](docs/reports/)). They are static, not live CI status.
+> The **CI** badge is live (lint, 317 tests with a coverage gate, typecheck, Vitest, build, Docker image + health smoke test). Other badges show measured results; see the [verification reports](docs/reports/).
 
 ---
 
@@ -145,11 +146,10 @@ cd backend && python -m pytest                 # 317 tests (no API credits neede
 cd frontend && npx vitest run && npx playwright test
 ```
 
-Docker: `docker compose up --build`. CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (lint, tests with coverage gate, typecheck, build, image smoke test).
+Docker: `docker compose up --build` (image built and health-checked in CI). CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (lint, tests with coverage gate, typecheck, build, image smoke test), green on GitHub Actions.
 
 ## Honest limitations
 
-- **Docker image and CI pipeline are defined but have not been executed yet** (they were not available on the build machine).
 - Live Gemini verification ran on the fallback models `gemini-3.5-flash-lite` / `3.1-flash-lite`; the configured primary was overloaded. LLM output is stochastic, and the live sample is 8 scenarios.
 - Evidence verification is lexical-semantic (metric phrases, entity names, period cues, table headers). Claims without such cues are reported as *numeric-only* rather than verified in meaning.
 - Single-node SQLite with per-process rate limiting. Real-browser tests covered Chromium only.
