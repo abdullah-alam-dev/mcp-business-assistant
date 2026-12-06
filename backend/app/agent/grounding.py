@@ -76,6 +76,15 @@ _MONTH_TEXT = re.compile(r"\b(?:(\d{4})-(\d{2})|(" + "|".join(_MONTH_NUM) + r")[
 
 
 def _family_from_tokens(toks: set[str]) -> str | None:
+    # A field naming a margin is a ratio, never a profit amount. Compound names such as
+    # gross_margin_pct / net_margin_pct also contain the "gross" / "net" tokens, and the
+    # ordered scan below would claim them for the profit families - while the text side
+    # classifies "Gross margin 34.12%" as margin. That disagreement flagged true margin
+    # figures as misattributed whenever no coincidentally equal, unclassified value
+    # happened to be in the evidence pool (a calendar-dependent failure: the report's
+    # "last month" window changes the pool). Margin therefore takes precedence here.
+    if "margin" in toks:
+        return "margin"
     for fam, keys, _ in _FAMILIES:
         if toks & keys:
             return fam
@@ -333,7 +342,10 @@ def _clause(line: str, spans: list[tuple[int, int]], idx: int) -> tuple[str, str
     before = line[max(lo, cut + 1):start]
     hi = spans[idx + 1][0] if idx + 1 < len(spans) else len(line)
     after = line[end:hi]
-    stop = min([i for i in (after.find(ch) for ch in (";", "|", ". ", ",")) if i >= 0] + [len(after), 40])
+    # "(" ends this claim's tail: a parenthetical such as "(prior 37.08%)" introduces the
+    # NEXT figure, so its period cue must not be attributed to this claim (doing so marked
+    # the current period's margin as a prior-period claim and flagged it misattributed).
+    stop = min([i for i in (after.find(ch) for ch in (";", "|", ". ", ",", "(")) if i >= 0] + [len(after), 40])
     return before, after[:stop]
 
 

@@ -24,6 +24,32 @@ def v(text: str, *ev: Evidence, user: str = "") -> dict:
     return verify_answer(text, list(ev) or [BAL, LOW, FIN], user)
 
 
+MARGIN = Evidence("T4", "get_financial_summary", {
+    "current": {"revenue": 470936.33, "gross_profit": 163539.17, "gross_margin_pct": 34.73,
+                "net_margin_pct": 10.11},
+    "prior": {"revenue": 404939.70, "gross_profit": 150141.70, "gross_margin_pct": 37.08}})
+
+
+@pytest.mark.parametrize("text", [
+    "Gross margin was 34.73% [T4].",   # gross_margin_pct is a margin, not gross profit
+    "Net margin was 10.11% [T4].",     # net_margin_pct is a margin, not net profit
+    "Gross margin 34.73% (prior 37.08%) [T4].",
+    "Gross profit was $163,539.17 [T4].",
+])
+def test_margin_fields_belong_to_the_margin_family(text: str) -> None:
+    r = v(text, MARGIN)
+    assert r["unsupported"] == 0 and r["misattributed"] == 0 and r["score"] == 1.0, r["issues"]
+
+
+@pytest.mark.parametrize("text,bad", [
+    ("Gross profit was 34.73% [T4].", "34.73%"),        # a margin ratio is not gross profit
+    ("Gross margin was $163,539.17 [T4].", "$163,539.17"),  # a profit amount is not a margin
+])
+def test_margin_and_profit_amounts_are_not_interchangeable(text: str, bad: str) -> None:
+    r = v(text, MARGIN)
+    assert bad in r["unmatched"], r["issues"]
+
+
 @pytest.mark.parametrize("text", [
     "Total receivables are $781,894.72 [T1].",
     "Nimbus Cloud Labs owes $108,342.43, of which $24,510.00 is overdue across 9 invoices [T1].",
