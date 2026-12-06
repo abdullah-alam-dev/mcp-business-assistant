@@ -24,6 +24,8 @@ and propose changes that execute <b>only</b> after independent, cryptographicall
 
 > The **CI** badge is live (lint, 343 tests with a coverage gate, typecheck, Vitest, build, Docker image + health smoke test). Other badges show measured results; see the [verification reports](docs/reports/).
 
+**▶ Live demo: https://abdullah-code-mcp-business-assistant.hf.space** — sign in with the demo accounts listed under Quick start (`manager / Manager#2026!`; second approver `ops / Ops#2026!`).
+
 ---
 
 ## Why this project is different
@@ -153,7 +155,7 @@ Docker: `docker compose up --build` (image built and health-checked in CI). CI: 
 - Live Gemini verification ran on the fallback models `gemini-3.5-flash-lite` / `3.1-flash-lite`; the configured primary was overloaded. LLM output is stochastic, and the live sample is 8 scenarios.
 - Evidence verification is lexical-semantic (metric phrases, entity names, period cues, table headers). Claims without such cues are reported as *numeric-only* rather than verified in meaning.
 - Single-node SQLite with per-process rate limiting. Real-browser tests covered Chromium only.
-- No public live demo is deployed yet.
+- **Live demo:** https://abdullah-code-mcp-business-assistant.hf.space — demo mode with the documented demo accounts below (deterministic provider; add a Gemini key for live LLM answers).
 
 ## Project structure
 
