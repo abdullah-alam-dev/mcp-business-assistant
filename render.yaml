@@ -1,0 +1,21 @@
+# Render Blueprint — one-click deploy of the MCP Business Assistant (Docker, free plan).
+# Public demo mode: deterministic LLM provider (no API key required), seeded demo data.
+services:
+  - type: web
+    name: mcp-business-assistant
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: LLM_PROVIDER
+        value: deterministic
+      - key: PORT
+        value: "8000"
+      - key: DATABASE_PATH
+        value: /tmp/business.db
+      - key: COOKIE_SECURE
+        value: "true"
