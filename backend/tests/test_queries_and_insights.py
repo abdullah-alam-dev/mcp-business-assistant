@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from datetime import date
 
 import pytest
 
@@ -126,6 +127,27 @@ def test_reports_are_figure_backed(conn: sqlite3.Connection) -> None:
         assert r["highlights"] and r["sections"]
         g = check_grounding(" ".join(r["highlights"]), [s["data"] for s in r["sections"]])
         assert g["unmatched"] == [], g  # every number in highlights comes from report data
+
+
+# Regression: the report window is "last month" relative to as_of, so the evidence pool
+# changes with the calendar. The grounding verifier once classified gross_margin_pct as
+# gross_profit, so the true "Gross margin ..." highlight was flagged misattributed on
+# every window except ones containing a coincidentally equal unclassified value
+# (observed: passed 2026-11-28/29, failed 2026-08-15, 2026-09-10, 2026-10-15,
+# 2026-12-01, 2026-12-06, 2027-01-10). Pinning as_of across month boundaries keeps the
+# whole calendar honest instead of only the day the suite happens to run.
+@pytest.mark.parametrize("as_of", [
+    date(2026, 8, 15), date(2026, 9, 10), date(2026, 10, 15), date(2026, 11, 28),
+    date(2026, 11, 30), date(2026, 12, 1), date(2026, 12, 6), date(2026, 12, 31),
+    date(2027, 1, 10), date(2027, 2, 15),
+])
+@pytest.mark.parametrize("rtype", ["financial_performance", "executive_summary"])
+def test_reports_are_figure_backed_across_the_calendar(conn: sqlite3.Connection,
+                                                        rtype: str, as_of: date) -> None:
+    r = reports.generate_report(conn, rtype, as_of=as_of)  # type: ignore[arg-type]
+    assert r["highlights"] and r["sections"]
+    g = check_grounding(" ".join(r["highlights"]), [s["data"] for s in r["sections"]])
+    assert g["unmatched"] == [], g  # every number in highlights comes from report data
 
 
 def test_grounding_check() -> None:
