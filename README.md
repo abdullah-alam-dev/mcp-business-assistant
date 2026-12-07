@@ -2,6 +2,8 @@
   <img src="docs/assets/banner.png" alt="MCP Business Assistant: AI that analyses your business data and can never change it without verified human approval" width="100%">
 </p>
 
+<p align="center"><a href="https://abdullah-code-mcp-business-assistant.hf.space"><img src="https://img.shields.io/badge/%E2%96%B6_Open_the_live_demo_%E2%80%94_sign_in_as_manager,_approve_as_ops-1d6b5a?style=for-the-badge&logoColor=white" alt="Open the live demo"/></a></p>
+
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white">
   <img alt="MCP SDK" src="https://img.shields.io/badge/MCP_Python_SDK-2.3-4f46e5">
