@@ -1,33 +1,25 @@
 # Deploying MCP Business Assistant to Hugging Face Spaces (Docker)
 
-Status: prepared and locally verified 2026-12-06. Not yet deployed — deployment requires
-account access (Hugging Face login + the GitHub publishing step).
+Status: **deployed** at https://abdullah-code-mcp-business-assistant.hf.space (demo mode,
+deterministic provider). The live Space currently runs from the `hf-space` branch via a small
+Gradio-SDK launcher (`app.py`) that installs `backend/requirements.lock` and serves the same
+`app.api.app.create_app` FastAPI app; the Docker-SDK route below is the simpler alternative.
+Free Spaces sleep when idle, so the first request after a pause can take ~45 s.
 
-## Existing Dockerfile — review
-
-The repo's root `Dockerfile` is production-grade and needed **no fixes**:
+## Existing Dockerfile
 
 - Multi-stage: Node 24 builds the React/TS frontend (`npm ci`, `vite build`); Python
   slim runtime installs from the pinned `backend/requirements.lock`.
 - Non-root user (`appuser`, uid 10001), `VOLUME ["/data"]` for the SQLite database,
   built-in `HEALTHCHECK` against `/api/health`.
 - It sets `PORT=8000`, so the HF Space must declare `app_port: 8000` (below).
+- CI builds this image and smoke-tests `/api/health` on every push.
 
-> The Docker build itself has **not** been run: Docker is not available on the audit
-> machine. The base image is `python:3.14-slim`; the test suite was verified locally on
-> Python 3.12. Every runtime step was verified directly on the host (see below).
+## Expected result
 
-## What was verified locally (host, Python 3.12 venv)
-
-- Backend suite: **316/317 tests passed** (2026-12-06). The one failure,
-  `test_reports_are_figure_backed`, is calendar-dependent — see PROGRESS.md in the
-  audit workspace; it passed with `as_of` in late November 2026 and fails in the
-  December window. Fix before advertising "317 passing".
-- Frontend: `npm ci && npm run build` (`tsc -b && vite build`) — succeeds.
-- Live run (deterministic provider, demo mode, fresh DB):
-  - `GET /api/health` → `200 {"status":"ok","mcp":{"connected":true}}` — the supervised
-    MCP subprocess pool genuinely connects at runtime.
-  - `GET /` → `200` once the frontend is built (404 before the build, by design).
+- `GET /api/health` → `200 {"status":"ok","mcp":{"connected":true}}` (the supervised
+  MCP subprocess pool connects at runtime).
+- `GET /` → `200` (the image serves the production frontend build).
 
 ## Steps
 

@@ -12,7 +12,7 @@ import pytest
 from google.genai import errors as genai_errors
 from google.genai import types
 
-from app.llm.base import LLMError, TextDelta, ToolCalls, ToolDef, inline_schema, with_retries
+from app.llm.base import LLMError, TextDelta, TextReset, ToolCalls, ToolDef, inline_schema, with_retries
 from app.llm.gemini import GeminiProvider
 from app.llm.groq import GroqProvider
 
@@ -29,6 +29,8 @@ async def collect(session, allow_tools: bool = True) -> tuple[str, list]:
     async for ev in session.step(allow_tools):
         if isinstance(ev, TextDelta):
             text += ev.text
+        elif isinstance(ev, TextReset):
+            text = ""
         elif isinstance(ev, ToolCalls):
             calls += ev.calls
     return text, calls
@@ -57,6 +59,8 @@ class FakeGemini:
 
         async def gen():
             for c in outcome:
+                if isinstance(c, Exception):  # failure in the middle of a 200 stream
+                    raise c
                 yield c
         return gen()
 
@@ -113,6 +117,26 @@ async def test_gemini_overload_falls_back_and_trips_circuit_breaker() -> None:
     text2, _ = await collect(p.start_session("sys", [], "hi", TOOLS))
     assert text2 == "again" and fake.calls == ["primary", "backup", "backup"]
 
+
+
+async def test_gemini_overload_mid_answer_resets_and_falls_back() -> None:
+    """Live regression: Gemini sends 503 inside a 200 stream after some text; the answer used to end there."""
+    p, fake = gemini({"primary": [[chunk(types.Part(text="half an ans")), api_error(503)]],
+                      "backup": [[chunk(types.Part(text="complete answer"))]]}, fallbacks=["backup"])
+    s = p.start_session("sys", [], "hi", TOOLS)
+    events = [ev async for ev in s.step(True)]
+    assert any(isinstance(ev, TextReset) for ev in events)
+    text = ""
+    for ev in events:
+        text = "" if isinstance(ev, TextReset) else text + (ev.text if isinstance(ev, TextDelta) else "")
+    assert text == "complete answer" and s.model_used == "backup" and fake.calls == ["primary", "backup"]
+
+
+async def test_gemini_non_retryable_error_mid_answer_still_fails() -> None:
+    p, _ = gemini({"primary": [[chunk(types.Part(text="half")), api_error(400)]]}, fallbacks=["backup"])
+    with pytest.raises(LLMError) as exc:
+        await collect(p.start_session("sys", [], "hi", TOOLS))
+    assert exc.value.status == 400
 
 async def test_gemini_rate_limit_exhausts_all_models() -> None:
     p, _ = gemini({"primary": [api_error(429)] * 5, "backup": [api_error(429)] * 5}, fallbacks=["backup"])
@@ -279,3 +303,18 @@ async def test_every_discovered_tool_schema_is_gemini_consistent(db_path) -> Non
                 check(v)
     for t in tools:
         check(inline_schema(t.input_schema))
+
+
+@pytest.mark.parametrize("name", ["gemini", "groq"])
+def test_missing_api_key_degrades_to_labelled_simulator(name: str, tmp_path, caplog) -> None:
+    """A selected provider without its key must not crash startup; it falls back to the labelled simulator."""
+    from app.llm.deterministic import DeterministicProvider
+    from app.llm.factory import build_provider
+    from tests.conftest import make_settings
+
+    with caplog.at_level("WARNING", logger="biz.llm"):
+        provider = build_provider(make_settings(tmp_path / "x.db", llm_provider=name,
+                                                 gemini_api_key=None, groq_api_key=None))
+    assert isinstance(provider, DeterministicProvider)
+    assert provider.info.simulated
+    assert f"{name.upper()}_API_KEY is not set" in caplog.text
