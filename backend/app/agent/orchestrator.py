@@ -256,11 +256,11 @@ class Orchestrator:
             args_json = canonical_json(call.arguments)
             if len(args_json) > MAX_ARGS_CHARS:
                 raise ValidationFailed("Tool arguments too large")
-            if spec.category == "proposal":
-                if counters["proposals"] >= self.s.max_proposals_per_turn:
-                    raise ValidationFailed(f"At most {self.s.max_proposals_per_turn} change proposals may be created "
-                                           "per request. Summarize what remains and let the user ask again.")
-                counters["proposals"] += 1
+            # Only proposals that were actually created count: a rejected attempt the model then corrects
+            # must not use up the quota (invalid attempts stay bounded by the tool-call budget).
+            if spec.category == "proposal" and counters["proposals"] >= self.s.max_proposals_per_turn:
+                raise ValidationFailed(f"At most {self.s.max_proposals_per_turn} change proposals may be created "
+                                       "per request. Summarize what remains and let the user ask again.")
         except ValidationFailed as exc:
             res = {"evidence_id": evidence_id, "status": "error", "error": exc.message}
             entry.update(status="rejected", error=exc.message, duration_ms=0)
@@ -299,6 +299,7 @@ class Orchestrator:
                 appr = {k: outcome.data.get(k) for k in ("approval_id", "summary", "status", "expires_at", "operation",
                                                         "entity", "payload_hash", "requires_second_approver")}
                 approvals_made.append(appr)
+                counters["proposals"] += 1
                 yield {"type": "approval_created", "approval": appr}
         else:
             res = {"evidence_id": evidence_id, "status": "error", "error": outcome.error}
