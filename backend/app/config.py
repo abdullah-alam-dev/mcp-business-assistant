@@ -76,7 +76,9 @@ class Settings(BaseSettings):
     llm_provider: Literal["gemini", "groq", "deterministic"] = "deterministic"
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.8-flash"
-    gemini_fallback_models: list[str] = []
+    # Same chain as .env.example, so env-only deployments (Docker, HF Spaces) are not left without a fallback
+    # when the primary model is overloaded.
+    gemini_fallback_models: list[str] = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
     groq_api_key: SecretStr | None = None
     groq_model: str = "llama-3.3-70b-versatile"
     llm_timeout_seconds: float = 60.0
