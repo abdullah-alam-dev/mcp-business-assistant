@@ -87,7 +87,7 @@ def public_config(request: Request) -> dict[str, Any]:
         return {"demo_mode": False}
     from app.db.seed import DEMO_USERS
     return {"demo_mode": True, "demo_accounts": [{"username": u, "password": pw, "role": r}
-                                                 for u, _n, r, pw in DEMO_USERS if u != "ops"]}
+                                                 for u, _n, r, pw in DEMO_USERS]}
 
 
 # ----------------------------------------------------------------- system --
