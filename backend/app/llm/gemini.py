@@ -29,7 +29,8 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 from app.llm.base import (
-    ChatSession, HistoryMessage, LLMError, LLMProvider, ProviderInfo, TextDelta, ToolCall, ToolCalls, ToolDef,
+    ChatSession, HistoryMessage, LLMError, LLMProvider, ProviderInfo, TextDelta, TextReset, ToolCall, ToolCalls,
+    ToolDef,
     inline_schema,
 )
 
@@ -119,7 +120,7 @@ class GeminiSession(ChatSession):
                 mode=types.FunctionCallingConfigMode.AUTO if allow_tools else types.FunctionCallingConfigMode.NONE))
         return types.GenerateContentConfig(**cfg)
 
-    async def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | ToolCalls]:
+    async def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | TextReset | ToolCalls]:
         deadline = time.monotonic() + self.p.step_budget
         last_error: LLMError | None = None
         for model in self.p.candidate_models():
@@ -174,8 +175,12 @@ class GeminiSession(ChatSession):
                     name = type(exc).__name__
                     last_error = LLMError(f"Gemini request failed on {model}: {name}",
                                           retryable="Timeout" in name or "Connect" in name)
-                if emitted:  # cannot transparently retry a partially streamed answer
-                    raise last_error
+                if emitted:
+                    if not last_error.retryable:
+                        raise last_error
+                    # Overloaded mid-answer (Gemini sends 503 inside a 200 stream): the caller discards the
+                    # partial text and the step is retried / falls back like any other transient failure.
+                    yield TextReset()
                 if not last_error.retryable:
                     raise last_error
                 if last_error.status in (408, 429, 503) or attempt >= 1:

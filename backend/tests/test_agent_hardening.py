@@ -34,6 +34,20 @@ def test_proposal_quota_per_turn(make_client, db_path: Path) -> None:
     assert len(rejected) == 13 and "At most 3" in rejected[0]["error"]
 
 
+
+def test_rejected_proposals_do_not_use_up_the_quota(make_client, db_path: Path) -> None:
+    """Live Gemini regression: three invalid propose_* attempts (wrong field names) blocked the corrected
+    fourth one with 'At most 3 change proposals', although no proposal had been created."""
+    bad = [[("propose_price_adjustment", {"percent": 1, "product_ids": [987654], "reason": f"typo {i}"})]
+           for i in range(3)]
+    good = [("propose_price_adjustment", {"percent": 1, "product_ids": [1], "reason": "corrected"})]
+    with make_client(provider=ScriptedProvider([*bad, good, "done"])) as client:
+        events = chat(client, login(client, "manager"), "raise the price of product 1 by 1%")
+    res = results(events)
+    assert [r["status"] for r in res[:3]] == ["error"] * 3
+    assert res[3]["status"] == "success"
+    assert len([e for e in events if e["type"] == "approval_created"]) == 1
+
 def test_ai_proposals_are_sealed_by_api(make_client, db_path: Path) -> None:
     script = [[("propose_price_adjustment", {"percent": 2, "category": "Software", "reason": "list price"})], "ok"]
     with make_client(provider=ScriptedProvider(script)) as client:

@@ -37,9 +37,9 @@ export default function Login() {
         </form>
         {demo.length > 0 && <div className="mt-6 border-t border-slate-100 pt-4 dark:border-slate-800">
           <p className="mb-2 flex items-center gap-1 text-xs font-medium text-slate-500"><ShieldCheck className="h-3 w-3" />Demo accounts (seeded data)</p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {demo.map((d) => (
-              <button key={d.username} type="button" className="btn-ghost border border-slate-200 text-xs capitalize dark:border-slate-700" onClick={() => { setUsername(d.username); setPassword(d.password) }}>{d.role}</button>
+              <button key={d.username} type="button" className="btn-ghost border border-slate-200 text-xs capitalize dark:border-slate-700" title={d.username === 'ops' ? 'Second approver (manager role)' : `${d.role} role`} onClick={() => { setUsername(d.username); setPassword(d.password) }}>{d.username}</button>
             ))}
           </div>
         </div>}

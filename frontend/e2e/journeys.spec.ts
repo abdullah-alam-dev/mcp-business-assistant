@@ -1,14 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-async function login(page: Page, role: 'manager' | 'admin' | 'viewer' | 'ops') {
+async function login(page: Page, user: 'manager' | 'admin' | 'viewer' | 'ops') {
   await page.goto('/')
-  if (role === 'ops') {
-    await page.getByLabel('Username').fill('ops')
-    await page.getByLabel('Password').fill('Ops#2026!')
-  } else {
-    await page.getByRole('button', { name: new RegExp(`^${role}$`, 'i') }).click()  // demo account (server-provided)
-  }
+  await page.getByRole('button', { name: new RegExp(`^${user}$`, 'i') }).click()  // demo account (server-provided)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByText('Ask about your business')).toBeVisible()
 }

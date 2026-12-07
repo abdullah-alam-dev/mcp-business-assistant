@@ -93,7 +93,7 @@ def test_security_headers_include_csp(client) -> None:
 def test_public_config_and_demo_mode_flag(make_client, settings) -> None:
     with make_client() as client:
         cfg = client.get("/api/config/public").json()
-        assert cfg["demo_mode"] is True and {a["role"] for a in cfg["demo_accounts"]} == {"admin", "manager", "viewer"}
+        assert cfg["demo_mode"] is True and {a["username"] for a in cfg["demo_accounts"]} == {"admin", "manager", "ops", "viewer"}
     with make_client(s=settings.model_copy(update={"demo_mode": False})) as client:
         assert client.get("/api/config/public").json() == {"demo_mode": False}
 
