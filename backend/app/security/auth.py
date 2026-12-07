@@ -5,6 +5,8 @@
 3. Per-account lockout after N consecutive failures (persisted in ``users``)
 4. Unknown usernames get an identical in-memory lockout so responses never reveal
    whether an account exists; a dummy hash equalizes timing.
+5. In DEMO_MODE the seeded demo accounts (whose passwords are public) are exempt from the
+   account-wide lockout, so nobody can lock other visitors out of the demo; they stay rate limited.
 Every failure and lockout is written to the keyed audit trail.
 """
 
@@ -19,6 +21,7 @@ from datetime import timedelta
 from app.config import Settings
 from app.core.errors import AuthenticationFailed, RateLimited
 from app.core.util import iso, parse_iso, utcnow
+from app.db.seed import DEMO_USERS
 from app.db.connection import transaction
 from app.governance.audit import AuditSigner, append_audit
 from app.security.passwords import DUMMY_HASH, verify_password
@@ -27,6 +30,7 @@ from app.security.rbac import Principal
 from app.security.tokens import NewSession, create_session
 
 LOCKED_MESSAGE = "Too many failed attempts. Try again later."
+DEMO_USERNAMES = frozenset(u for u, *_ in DEMO_USERS)
 
 
 class _PhantomLockouts:
@@ -79,7 +83,9 @@ class AuthService:
             if locked:
                 raise RateLimited(LOCKED_MESSAGE)
             raise AuthenticationFailed("Invalid username or password")
-        if row["locked_until"] and parse_iso(row["locked_until"]) > now:
+        # Public demo credentials: an account-wide lockout would only let anyone lock everyone else out.
+        lockable = not (s.demo_mode and row["username"] in DEMO_USERNAMES)
+        if lockable and row["locked_until"] and parse_iso(row["locked_until"]) > now:
             verify_password(password, DUMMY_HASH)
             with transaction(conn):
                 append_audit(conn, signer=self.signer, actor_user_id=row["id"], actor_type="human",
@@ -90,7 +96,9 @@ class AuthService:
             if not ok:
                 failures = row["failed_login_count"] + 1
                 lock_until = None
-                if failures >= s.account_lockout_threshold:
+                if not lockable:
+                    failures = 0
+                elif failures >= s.account_lockout_threshold:
                     lock_until = iso(now + timedelta(minutes=s.account_lockout_minutes))
                     failures = 0
                 conn.execute("UPDATE users SET failed_login_count=?, locked_until=? WHERE id=?",

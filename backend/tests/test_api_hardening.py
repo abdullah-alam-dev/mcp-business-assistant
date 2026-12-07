@@ -34,7 +34,8 @@ def test_csrf_enforced_on_chat_and_decisions(client, db_path: Path, users) -> No
 
 
 def test_account_lockout_after_repeated_failures(make_client, settings) -> None:
-    s = settings.model_copy(update={"account_lockout_threshold": 3, "account_lockout_minutes": 15})
+    # production mode: demo accounts are only exempt from lockout while DEMO_MODE is on
+    s = settings.model_copy(update={"account_lockout_threshold": 3, "account_lockout_minutes": 15, "demo_mode": False})
     with make_client(s=s) as client:
         codes = [client.post("/api/auth/login", json={"username": "admin", "password": "wrong"}).status_code
                  for _ in range(3)]
@@ -46,8 +47,25 @@ def test_account_lockout_after_repeated_failures(make_client, settings) -> None:
     assert ghost == [401, 401, 401, 429]  # unknown accounts behave identically (no enumeration)
 
 
-def test_successful_login_resets_failure_counter(make_client, settings) -> None:
+
+def test_public_demo_accounts_cannot_be_locked_out_by_others(make_client, settings, db_path) -> None:
+    """Live QA: 5 bad passwords locked the public 'viewer' demo account for every visitor (429 even with
+    the correct password). In DEMO_MODE seeded demo accounts are exempt; failures are still audited."""
     s = settings.model_copy(update={"account_lockout_threshold": 3})
+    with make_client(s=s) as client:
+        codes = [client.post("/api/auth/login", json={"username": "viewer", "password": "wrong"}).status_code
+                 for _ in range(6)]
+        ok = client.post("/api/auth/login", json={"username": "viewer", "password": PASSWORDS["viewer"]})
+        ghost = [client.post("/api/auth/login", json={"username": "ghost", "password": "x"}).status_code
+                 for _ in range(4)]
+    assert codes == [401] * 6 and ok.status_code == 200
+    assert ghost == [401, 401, 401, 429]  # unknown names still lock (no enumeration via different behaviour)
+    with sqlite3.connect(db_path) as c:
+        failed = c.execute("SELECT COUNT(*) FROM audit_logs WHERE action = 'auth.login_failed'").fetchone()[0]
+    assert failed >= 6
+
+def test_successful_login_resets_failure_counter(make_client, settings) -> None:
+    s = settings.model_copy(update={"account_lockout_threshold": 3, "demo_mode": False})
     with make_client(s=s) as client:
         for _ in range(2):
             client.post("/api/auth/login", json={"username": "ops", "password": "wrong"})
