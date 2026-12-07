@@ -98,6 +98,26 @@ describe('critical journeys', () => {
     expect((chatCall.init!.headers as Record<string, string>)['X-CSRF-Token']).toBe('csrf-123')
   })
 
+  it('replaces a half-streamed answer when the provider retries mid-answer (text_reset)', async () => {
+    loggedIn = true
+    document.cookie = 'ba_csrf=csrf-123; path=/'
+    mockBackend({
+      '/api/chat': () => sse([
+        { type: 'start', conversation_id: 'c1', provider: { name: 'gemini', model: 'gemini-3.8-flash', simulated: false, label: 'Gemini' } },
+        { type: 'text', delta: 'Half an ans' }, { type: 'text_reset', content: '' }, { type: 'text', delta: 'The complete answer.' },
+        { type: 'done', message_id: 1, conversation_id: 'c1', grounding: null, stop_reason: 'completed', steps: 1, tool_calls: 0, model_used: 'gemini-3.5-flash-lite' },
+      ]),
+    })
+    render(<App />)
+    await userEvent.type(await screen.findByLabelText('Message'), 'hello')
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    // Streamed nodes re-render until 'done', so assert on the settled DOM rather than a found node.
+    await waitFor(() => {
+      expect(screen.getByText('The complete answer.')).toBeInTheDocument()
+      expect(screen.queryByText(/Half an ans/)).not.toBeInTheDocument()
+    })
+  })
+
   it('lets the user stop a streaming answer', async () => {
     loggedIn = true
     mockBackend({

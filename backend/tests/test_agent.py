@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from app.llm.base import ChatSession, LLMError, LLMProvider, ProviderInfo, TextDelta, ToolCalls
+from app.llm.base import ChatSession, LLMError, LLMProvider, ProviderInfo, TextDelta, TextReset, ToolCalls
 from app.llm.deterministic import ScriptedProvider
 from tests.conftest import answer_text, business_fingerprint, chat, login
 
@@ -205,6 +205,31 @@ def test_provider_failure_is_reported_and_persisted(make_client) -> None:
         conv = client.get(f"/api/conversations/{events[0]['conversation_id']}", headers=h).json()
     assert conv["messages"][1]["metadata"]["error"] == "Gemini API error 503"
 
+
+
+class RetriedMidAnswerProvider(LLMProvider):
+    """A provider that abandons a half-streamed answer (TextReset) and then completes it."""
+    info = ProviderInfo(name="retried", model="x", simulated=True, label="retried")
+
+    def start_session(self, *a: Any) -> ChatSession:
+        class S(ChatSession):
+            async def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | TextReset | ToolCalls]:
+                yield TextDelta("half an ans")
+                yield TextReset()
+                yield TextDelta("The complete answer.")
+
+            def add_tool_results(self, results: Any) -> None: ...
+        return S()
+
+
+def test_mid_answer_retry_discards_the_abandoned_text(make_client) -> None:
+    with make_client(provider=RetriedMidAnswerProvider()) as client:
+        h = login(client, "manager")
+        events = chat(client, h, "hello")
+        assert {"type": "text_reset", "content": ""} in events
+        assert events[-1]["stop_reason"] == "completed"
+        conv = client.get(f"/api/conversations/{events[0]['conversation_id']}", headers=h).json()
+    assert conv["messages"][1]["content"] == "The complete answer."
 
 def test_conversation_isolation_between_users(client) -> None:
     hm = login(client, "manager")
