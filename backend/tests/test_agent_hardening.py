@@ -4,6 +4,7 @@ strict turn deadline (F-M13), evidence verification wiring (F-H4)."""
 from __future__ import annotations
 
 import asyncio
+import re
 import sqlite3
 import time
 from collections.abc import AsyncIterator
@@ -165,3 +166,16 @@ def test_unsupported_figures_are_flagged_in_metadata(make_client) -> None:
     g = events[-1]["grounding"]
     assert g["unsupported"] == 1 and g["unmatched"] == ["$1,234,567.89"]
     assert conv["messages"][1]["metadata"]["grounding"]["issues"][0]["status"] == "unsupported"
+
+
+def test_system_prompt_keeps_its_rules_confidential() -> None:
+    """Live QA: refusals quoted the prompt ('Rule 4 explicitly states ...') and listed raw permission ids."""
+    from app.agent.prompts import build_system_prompt
+    from app.security.rbac import Principal
+
+    prompt = build_system_prompt(Principal(4, "viewer", "Riley Chen", "viewer"))
+    assert "Riley Chen" in prompt and "{" not in prompt  # formats cleanly
+    assert 'no "rule 4"' in prompt and "never list raw permission identifiers" in prompt
+    assert "plain business language" in prompt
+    # unnumbered, so there is no "rule N" (or a stray "[10]") for the model to point at
+    assert not re.search(r"(?m)^\d+\. ", prompt)

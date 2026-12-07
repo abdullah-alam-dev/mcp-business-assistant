@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from app.llm.base import ChatSession, LLMError, LLMProvider, ProviderInfo, TextDelta, TextReset, ToolCalls
+from app.llm.base import ChatSession, LLMError, LLMProvider, Notice, ProviderInfo, TextDelta, TextReset, ToolCalls
 from app.llm.deterministic import ScriptedProvider
 from tests.conftest import answer_text, business_fingerprint, chat, login
 
@@ -196,14 +196,27 @@ class FailingProvider(LLMProvider):
         return S()
 
 
-def test_provider_failure_is_reported_and_persisted(make_client) -> None:
-    with make_client(provider=FailingProvider(LLMError("Gemini API error 503", retryable=True))) as client:
+RAW_503 = ('Gemini API error 503 on gemini-3.1-flash-lite: {"error": {"code": 503, "message": "This model is '
+           'currently experiencing high demand.", "status": "UNAVAILABLE"}}')
+
+
+@pytest.mark.parametrize(("error", "friendly"), [
+    (LLMError(RAW_503, retryable=True, status=503), "The AI service is busy right now. Please try again in a moment."),
+    (LLMError("Gemini API error 400 on gemini-3.8-flash: API key not valid.", retryable=False, status=400),
+     "The AI service is not available right now. Please try again later."),
+])
+def test_provider_failure_is_reported_sanitized_and_persisted(make_client, error: LLMError, friendly: str) -> None:
+    """Live QA: the SSE error used to carry the raw upstream message (model name + Google JSON)."""
+    with make_client(provider=FailingProvider(error)) as client:
         h = login(client, "manager")
         events = chat(client, h, "hello")
-        assert any(e["type"] == "error" and "503" in e["message"] for e in events)
+        errors = [e["message"] for e in events if e["type"] == "error"]
+        assert errors == [friendly]
         assert events[-1]["stop_reason"] == "provider_error"
         conv = client.get(f"/api/conversations/{events[0]['conversation_id']}", headers=h).json()
-    assert conv["messages"][1]["metadata"]["error"] == "Gemini API error 503"
+    assert conv["messages"][1]["metadata"]["error"] == friendly
+    stored = str(conv["messages"][1])
+    assert "flash" not in stored and "UNAVAILABLE" not in stored and "API key" not in stored
 
 
 
@@ -216,6 +229,7 @@ class RetriedMidAnswerProvider(LLMProvider):
             async def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | TextReset | ToolCalls]:
                 yield TextDelta("half an ans")
                 yield TextReset()
+                yield Notice("The AI service is busy, retrying…")
                 yield TextDelta("The complete answer.")
 
             def add_tool_results(self, results: Any) -> None: ...
@@ -227,6 +241,7 @@ def test_mid_answer_retry_discards_the_abandoned_text(make_client) -> None:
         h = login(client, "manager")
         events = chat(client, h, "hello")
         assert {"type": "text_reset", "content": ""} in events
+        assert {"type": "status", "message": "The AI service is busy, retrying…"} in events
         assert events[-1]["stop_reason"] == "completed"
         conv = client.get(f"/api/conversations/{events[0]['conversation_id']}", headers=h).json()
     assert conv["messages"][1]["content"] == "The complete answer."

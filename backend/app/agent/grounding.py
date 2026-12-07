@@ -406,8 +406,10 @@ def _attach_semantics(c: Claim, line: str, spans: list[tuple[int, int]], idx: in
         elif fam is None and not anyp:
             fam, anyp, _ = _find_family(after)
         low = before.lower()
-        found = [(m.start(), e) for e in entity_labels for m in re.finditer(r"\b" + re.escape(e) + r"\b", low)]
-        ents = {max(found)[1]} if found else set()
+        # The entity closest before the figure; for nested names ("logistics" inside "harbor logistics")
+        # the full, longest name wins.
+        found = [(m.end(), -m.start(), e) for e in entity_labels for m in re.finditer(r"\b" + re.escape(e) + r"\b", low)]
+        ents = {max(found)[2]} if found else set()
         per_text = before + " " + after
     c.family, c.family_any_profit, c.entities = fam, anyp, frozenset(ents)
     # period cues
