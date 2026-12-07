@@ -59,6 +59,7 @@ export default function Chat() {
           update((a) => ({ ...a, provider: e.provider }))
           if (!conversationId) { skipLoad.current = true; navigate(`/c/${e.conversation_id}`, { replace: true }) }
         } else if (e.type === 'text') update((a) => ({ ...a, content: a.content + e.delta }))
+        else if (e.type === 'text_reset') update((a) => ({ ...a, content: e.content }))  // provider retried mid-answer
         else if (e.type === 'tool_call') update((a) => ({ ...a, timeline: [...(a.timeline ?? []), { ...e, status: 'running' }] }))
         else if (e.type === 'tool_result') update((a) => ({ ...a, timeline: (a.timeline ?? []).map((s) => (s.id === e.id ? { ...s, ...e } : s)) }))
         else if (e.type === 'approval_created') update((a) => ({ ...a, approvals: [...(a.approvals ?? []), e.approval] }))

@@ -40,6 +40,7 @@ export type Approval = { approval_id: string; summary: string; status: string; e
 export type ChatEvent =
   | { type: 'start'; conversation_id: string; provider: { name: string; model: string; simulated: boolean; label: string } }
   | { type: 'text'; delta: string }
+  | { type: 'text_reset'; content: string }
   | { type: 'tool_call'; id: string; tool: string; purpose: string | null; arguments: unknown; kind: string }
   | { type: 'tool_result'; id: string; tool: string; status: string; duration_ms: number; summary?: string; error?: string; result_preview?: any; purpose?: string | null; arguments?: unknown }
   | { type: 'approval_created'; approval: Approval }

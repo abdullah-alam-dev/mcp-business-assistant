@@ -35,7 +35,7 @@ from app.core.util import canonical_json
 from app.db.connection import open_db, transaction
 from app.governance import approvals
 from app.governance.audit import AuditSigner
-from app.llm.base import LLMError, LLMProvider, TextDelta, ToolCall, ToolCalls, ToolDef
+from app.llm.base import LLMError, LLMProvider, TextDelta, TextReset, ToolCall, ToolCalls, ToolDef
 from app.mcp_client.client import BusinessMCPClient
 from app.security.rbac import USE_ASSISTANT, Principal
 
@@ -161,6 +161,7 @@ class Orchestrator:
                     final_step = (state["steps"] >= self.s.agent_max_steps
                                   or counters["calls"] >= self.s.agent_max_tool_calls or remaining < 10)
                     calls: list[ToolCall] = []
+                    step_text_start = len(text_parts)
                     agen = session.step(allow_tools=not final_step).__aiter__()
                     while True:
                         remaining = deadline - time.monotonic()
@@ -176,6 +177,9 @@ class Orchestrator:
                         if isinstance(ev, TextDelta):
                             text_parts.append(ev.text)
                             yield {"type": "text", "delta": ev.text}
+                        elif isinstance(ev, TextReset):  # provider retries a step that failed mid-answer
+                            del text_parts[step_text_start:]
+                            yield {"type": "text_reset", "content": "".join(text_parts)}
                         elif isinstance(ev, ToolCalls):
                             calls.extend(ev.calls)
                     if not calls:
