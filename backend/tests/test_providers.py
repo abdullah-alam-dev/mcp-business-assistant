@@ -279,3 +279,18 @@ async def test_every_discovered_tool_schema_is_gemini_consistent(db_path) -> Non
                 check(v)
     for t in tools:
         check(inline_schema(t.input_schema))
+
+
+@pytest.mark.parametrize("name", ["gemini", "groq"])
+def test_missing_api_key_degrades_to_labelled_simulator(name: str, tmp_path, caplog) -> None:
+    """A selected provider without its key must not crash startup; it falls back to the labelled simulator."""
+    from app.llm.deterministic import DeterministicProvider
+    from app.llm.factory import build_provider
+    from tests.conftest import make_settings
+
+    with caplog.at_level("WARNING", logger="biz.llm"):
+        provider = build_provider(make_settings(tmp_path / "x.db", llm_provider=name,
+                                                 gemini_api_key=None, groq_api_key=None))
+    assert isinstance(provider, DeterministicProvider)
+    assert provider.info.simulated
+    assert f"{name.upper()}_API_KEY is not set" in caplog.text
