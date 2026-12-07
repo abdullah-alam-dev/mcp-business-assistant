@@ -161,3 +161,20 @@ def test_metric_word_right_after_the_figure_wins_over_a_distant_one() -> None:
         {"expense_id": 307, "category": "Marketing", "amount": 48500.0}]}]})
     r = v("A Marketing expense booked by the events team for **$48,500.00** paid to ExpoEvents Intl [T2].", exp)
     assert r["verified"] == 1 and r["misattributed"] == 0
+
+
+def test_entity_named_by_a_shorter_form_is_the_same_entity() -> None:
+    """Live QA: a Harbor Logistics figure was flagged misattributed with "text says 'logistics', value belongs
+    to 'harbor logistics'": the nested shorter label was picked over the full name it is part of."""
+    ev = Evidence("T1", "aggregate_records", {
+        "groups": [{"group": "Harbor Logistics", "total_amount": 7357.92}, {"group": "Logistics", "total_amount": 9100.0},
+                   {"group": "Zephyr Travel", "total_amount": 1200.0}]})
+    for text in ("Payments to Harbor Logistics totalled $7,357.92 [T1].", "Harbor Logistics received $7,357.92 [T1].",
+                 "- $7,357.92 Harbor Logistics [T1]"):
+        r = v(text, ev)
+        assert r["verified"] == 1 and r["misattributed"] == 0, text
+    r = v("Logistics as a category came to $9,100.00 [T1].", ev)  # the shorter name on its own still works
+    assert r["verified"] == 1
+    # a genuinely different entity is still caught
+    r = v("Zephyr Travel spent $7,357.92 [T1].", ev)
+    assert r["misattributed"] == 1
