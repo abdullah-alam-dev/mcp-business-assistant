@@ -12,7 +12,7 @@ import pytest
 from google.genai import errors as genai_errors
 from google.genai import types
 
-from app.llm.base import LLMError, TextDelta, TextReset, ToolCalls, ToolDef, inline_schema, with_retries
+from app.llm.base import LLMError, Notice, TextDelta, TextReset, ToolCalls, ToolDef, inline_schema, with_retries
 from app.llm.gemini import GeminiProvider
 from app.llm.groq import GroqProvider
 
@@ -137,6 +137,25 @@ async def test_gemini_non_retryable_error_mid_answer_still_fails() -> None:
     with pytest.raises(LLMError) as exc:
         await collect(p.start_session("sys", [], "hi", TOOLS))
     assert exc.value.status == 400
+
+
+async def test_gemini_busy_chain_gets_one_more_pass_after_a_pause() -> None:
+    """Live QA: about half the chats failed when every model returned 503 at once; spikes are short."""
+    p, fake = gemini({"primary": [api_error(503)], "backup": [api_error(503), [chunk(types.Part(text="ok"))]]},
+                     fallbacks=["backup"])
+    s = p.start_session("sys", [], "hi", TOOLS)
+    events = [ev async for ev in s.step(True)]
+    assert [type(ev) for ev in events] == [Notice, TextDelta] and events[1].text == "ok"
+    assert fake.calls == ["primary", "backup", "primary", "backup"] and s.model_used == "backup"
+
+
+async def test_gemini_no_busy_pass_for_configuration_errors() -> None:
+    p, fake = gemini({"primary": [api_error(403)]}, fallbacks=["backup"])
+    events: list = []
+    with pytest.raises(LLMError):
+        async for ev in p.start_session("sys", [], "hi", TOOLS).step(True):
+            events.append(ev)
+    assert events == [] and fake.calls == ["primary"]
 
 async def test_gemini_rate_limit_exhausts_all_models() -> None:
     p, _ = gemini({"primary": [api_error(429)] * 5, "backup": [api_error(429)] * 5}, fallbacks=["backup"])

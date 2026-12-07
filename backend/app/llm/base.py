@@ -44,6 +44,12 @@ class TextReset:
 
 
 @dataclass
+class Notice:
+    """User-facing progress note from the provider (e.g. the service is busy and the step is being retried)."""
+    message: str
+
+
+@dataclass
 class ToolCalls:
     calls: list[ToolCall]
 
@@ -84,7 +90,7 @@ class ChatSession(ABC):
     model_used: str | None = None  # actual model that produced the last step (fallbacks may differ)
 
     @abstractmethod
-    def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | TextReset | ToolCalls]: ...
+    def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | TextReset | Notice | ToolCalls]: ...
 
     @abstractmethod
     def add_tool_results(self, results: list[tuple[ToolCall, dict[str, Any]]]) -> None: ...
