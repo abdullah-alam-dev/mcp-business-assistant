@@ -318,3 +318,11 @@ def test_missing_api_key_degrades_to_labelled_simulator(name: str, tmp_path, cap
     assert isinstance(provider, DeterministicProvider)
     assert provider.info.simulated
     assert f"{name.upper()}_API_KEY is not set" in caplog.text
+
+
+def test_gemini_has_a_fallback_chain_without_an_env_file(tmp_path) -> None:
+    """Env-only deployments (Docker, HF Spaces) have no .env; the primary alone was often overloaded (503)."""
+    from tests.conftest import make_settings
+
+    s = make_settings(tmp_path / "x.db", llm_provider="gemini")
+    assert s.gemini_fallback_models and s.gemini_model not in s.gemini_fallback_models
