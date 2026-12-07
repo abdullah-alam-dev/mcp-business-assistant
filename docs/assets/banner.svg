@@ -31,7 +31,7 @@
     <text x="64" y="272" font-size="24" fill="#c7d2fe">without explicit, cryptographically verified human approval.</text>
     <g font-size="16" font-weight="600">
       <rect x="64" y="306" width="132" height="34" rx="17" fill="#4f46e5"/><text x="130" y="328" fill="#fff" text-anchor="middle">22 MCP tools</text>
-      <rect x="208" y="306" width="170" height="34" rx="17" fill="#0e7490"/><text x="293" y="328" fill="#fff" text-anchor="middle">352 tests · 91% cov</text>
+      <rect x="208" y="306" width="170" height="34" rx="17" fill="#0e7490"/><text x="293" y="328" fill="#fff" text-anchor="middle">358 tests · 91% cov</text>
       <rect x="390" y="306" width="178" height="34" rx="17" fill="#065f46"/><text x="479" y="328" fill="#fff" text-anchor="middle">Ed25519 identities</text>
       <rect x="580" y="306" width="150" height="34" rx="17" fill="#7c2d12"/><text x="655" y="328" fill="#fff" text-anchor="middle">Real-browser E2E</text>
     </g>

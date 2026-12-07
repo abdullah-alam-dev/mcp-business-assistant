@@ -11,7 +11,7 @@
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white">
   <br>
   <a href="https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Backend tests" src="https://img.shields.io/badge/backend_tests-352_passing-brightgreen">
+  <img alt="Backend tests" src="https://img.shields.io/badge/backend_tests-358_passing-brightgreen">
   <img alt="Coverage" src="https://img.shields.io/badge/coverage-91%25-brightgreen">
   <img alt="Browser E2E" src="https://img.shields.io/badge/Playwright_E2E-4%2F4_·_WCAG_AA-brightgreen?logo=playwright">
   <img alt="Lint" src="https://img.shields.io/badge/ruff-0_findings-brightgreen">
@@ -22,7 +22,7 @@
 Ask questions in plain English, get answers grounded in your database with every figure verified against its source,
 and propose changes that execute <b>only</b> after independent, cryptographically verified human approval.</p>
 
-> The **CI** badge is live (lint, 352 tests with a coverage gate, typecheck, Vitest, build, Docker image + health smoke test). Other badges show measured results; see the [verification reports](docs/reports/).
+> The **CI** badge is live (lint, 358 tests with a coverage gate, typecheck, Vitest, build, Docker image + health smoke test). Other badges show measured results; see the [verification reports](docs/reports/).
 
 **▶ Live demo: https://abdullah-code-mcp-business-assistant.hf.space** (real Google Gemini) — sign in with the demo accounts listed under Quick start (`manager / Manager#2026!`; second approver `ops / Ops#2026!`).
 
@@ -112,8 +112,8 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Security model and threat 
 
 | Check | Result |
 |---|---|
-| Backend test suite | **352 passed, 0 failed** (pytest) · **91%** line coverage |
-| Frontend | **15** unit/accessibility tests (Vitest + axe) · `tsc` clean · production build |
+| Backend test suite | **358 passed, 0 failed** (pytest) · **91%** line coverage |
+| Frontend | **16** unit/accessibility tests (Vitest + axe) · `tsc` clean · production build |
 | Real browser (Playwright, Chromium) | **4/4** journeys incl. second-approver flow, 390 px mobile, **axe WCAG 2 A/AA incl. colour contrast** (light + dark) |
 | Live Gemini, 8 scenarios | **8/8** completed in **3–20 s**; business data unchanged in all 8; 170 figures checked → 168 verified, 2 derived, **0 misattributed** |
 | Load (20 concurrent users, real server) | 180 requests, **0 errors**, chat p95 2.1 s (deterministic provider) |
@@ -144,7 +144,7 @@ Demo accounts (only when `DEMO_MODE=true`): `manager / Manager#2026!` proposes; 
 **Try:** *"Why did our profit decrease this month?"* · *"Identify products that require restocking."* then *"Increase the price of these products by 5%."* · *"Identify unusual transactions and explain why."* · *"Add a new product … with 12 units in stock and record a $650 freight expense, all as one change."*
 
 ```bash
-cd backend && python -m pytest                 # 352 tests (no API credits needed)
+cd backend && python -m pytest                 # 358 tests (no API credits needed)
 cd frontend && npx vitest run && npx playwright test
 ```
 
@@ -160,7 +160,7 @@ Docker: `docker compose up --build` (image built and health-checked in CI). CI: 
 ## Project structure
 
 ```
-backend/   FastAPI app · MCP server & supervised client pool · orchestrator · approvals · audit · analytics · tests (352)
+backend/   FastAPI app · MCP server & supervised client pool · orchestrator · approvals · audit · analytics · tests (358)
 frontend/  React + TS + Tailwind UI · Vitest + axe · Playwright E2E
 docs/      architecture · security model · API · MCP tool reference · live Gemini transcript · reports · assets
 ```
