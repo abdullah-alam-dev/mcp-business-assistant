@@ -1,7 +1,7 @@
 # Deploying MCP Business Assistant to Hugging Face Spaces (Docker)
 
 Status: **deployed** at https://abdullah-code-mcp-business-assistant.hf.space (demo mode,
-deterministic provider). The live Space currently runs from the `hf-space` branch via a small
+real Google Gemini via `LLM_PROVIDER=gemini` and a `GEMINI_API_KEY` Space secret). The live Space currently runs from the `hf-space` branch via a small
 Gradio-SDK launcher (`app.py`) that installs `backend/requirements.lock` and serves the same
 `app.api.app.create_app` FastAPI app; the Docker-SDK route below is the simpler alternative.
 Free Spaces sleep when idle, so the first request after a pause can take ~45 s.
@@ -44,8 +44,10 @@ Free Spaces sleep when idle, so the first request after a pause can take ~45 s.
      `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
    - Variable: `DEMO_MODE=true` for a public demo (seeds documented demo accounts).
      Leave unset/false for any real deployment.
-   - Optional: `LLM_PROVIDER=gemini` + secret `GEMINI_API_KEY` for live LLM answers;
-     the default deterministic provider needs no key and is clearly labelled in the UI.
+   - Live AI (as on the public demo): variable `LLM_PROVIDER=gemini` + secret `GEMINI_API_KEY`.
+     The fallback chain (`GEMINI_FALLBACK_MODELS`) has a sensible default. Without a key the app
+     falls back to the deterministic provider, which needs no key and is clearly labelled in the UI.
+   - Recommended behind HTTPS: `COOKIE_SECURE=true`.
 5. Data persistence: the app writes its SQLite DB to `/data`. HF free Spaces have
    ephemeral storage — the DB reseeds on restart, which is acceptable for a demo.
    For durable data use HF persistent storage (paid) or another host (Fly.io/Render
