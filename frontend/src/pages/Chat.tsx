@@ -8,7 +8,7 @@ import { useApi } from '../hooks'
 import { Badge, Empty, ErrorState, cx, statusTone } from '../components/ui'
 
 type Step = { id: string; tool: string; purpose?: string | null; arguments?: unknown; status?: string; duration_ms?: number; summary?: string; error?: string; result_preview?: any; kind?: string }
-type Msg = { role: 'user' | 'assistant'; content: string; timeline?: Step[]; approvals?: any[]; grounding?: Grounding | null; provider?: any; error?: string | null; streaming?: boolean }
+type Msg = { role: 'user' | 'assistant'; content: string; timeline?: Step[]; approvals?: any[]; grounding?: Grounding | null; provider?: any; error?: string | null; streaming?: boolean; status?: string }
 
 const SUGGESTIONS = [
   'Which customers have the highest outstanding balances?',
@@ -58,7 +58,8 @@ export default function Chat() {
         if (e.type === 'start') {
           update((a) => ({ ...a, provider: e.provider }))
           if (!conversationId) { skipLoad.current = true; navigate(`/c/${e.conversation_id}`, { replace: true }) }
-        } else if (e.type === 'text') update((a) => ({ ...a, content: a.content + e.delta }))
+        } else if (e.type === 'text') update((a) => ({ ...a, content: a.content + e.delta, status: undefined }))
+        else if (e.type === 'status') update((a) => ({ ...a, status: e.message }))  // e.g. AI service busy, retrying
         else if (e.type === 'text_reset') update((a) => ({ ...a, content: e.content }))  // provider retried mid-answer
         else if (e.type === 'tool_call') update((a) => ({ ...a, timeline: [...(a.timeline ?? []), { ...e, status: 'running' }] }))
         else if (e.type === 'tool_result') update((a) => ({ ...a, timeline: (a.timeline ?? []).map((s) => (s.id === e.id ? { ...s, ...e } : s)) }))
@@ -179,7 +180,7 @@ function Message({ m, onCite }: { m: Msg; onCite: (id: string) => void }) {
           {m.content ? <Markdown remarkPlugins={[remarkGfm]} components={{
             p: ({ children }) => <p>{cite(children, onCite)}</p>,
             li: ({ children }) => <li>{cite(children, onCite)}</li>,
-          }}>{m.content}</Markdown> : m.streaming ? <span className="inline-flex items-center gap-2 text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Thinking with MCP tools…</span> : null}
+          }}>{m.content}</Markdown> : m.streaming ? <span className="inline-flex items-center gap-2 text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />{m.status ?? 'Thinking with MCP tools…'}</span> : null}
         </div>
         {m.grounding && m.grounding.unmatched.length > 0 && (
           <div role="note" className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">

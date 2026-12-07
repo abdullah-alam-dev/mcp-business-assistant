@@ -29,8 +29,8 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 from app.llm.base import (
-    ChatSession, HistoryMessage, LLMError, LLMProvider, ProviderInfo, TextDelta, TextReset, ToolCall, ToolCalls,
-    ToolDef,
+    ChatSession, HistoryMessage, LLMError, LLMProvider, Notice, ProviderInfo, TextDelta, TextReset, ToolCall,
+    ToolCalls, ToolDef,
     inline_schema,
 )
 
@@ -42,7 +42,7 @@ class GeminiProvider(LLMProvider):
     def __init__(self, api_key: str, model: str, *, fallback_models: list[str] | None = None,
                  timeout_seconds: float = 60.0, max_retries: int = 3, step_budget_seconds: float = 30.0,
                  first_chunk_timeout_seconds: float = 15.0, state_path: Path | None = None,
-                 cooldown_seconds: float = 180.0):
+                 cooldown_seconds: float = 180.0, busy_retry_delay_seconds: float = 8.0):
         if not api_key:
             raise ValueError("GEMINI_API_KEY is not configured")
         self._client = genai.Client(api_key=api_key,
@@ -53,6 +53,7 @@ class GeminiProvider(LLMProvider):
         self.first_chunk_timeout = first_chunk_timeout_seconds
         self.chunk_timeout = timeout_seconds
         self.cooldown_seconds = cooldown_seconds
+        self.busy_retry_delay = busy_retry_delay_seconds
         self.state_path = state_path
         self._cooldown: dict[str, float] = self._load_state()  # model -> wall-clock time until skipped
         self.info = ProviderInfo(name="gemini", model=model, simulated=False, label=f"Google Gemini ({model})")
@@ -120,77 +121,86 @@ class GeminiSession(ChatSession):
                 mode=types.FunctionCallingConfigMode.AUTO if allow_tools else types.FunctionCallingConfigMode.NONE))
         return types.GenerateContentConfig(**cfg)
 
-    async def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | TextReset | ToolCalls]:
+    async def step(self, allow_tools: bool = True) -> AsyncIterator[TextDelta | TextReset | Notice | ToolCalls]:
         deadline = time.monotonic() + self.p.step_budget
         last_error: LLMError | None = None
-        for model in self.p.candidate_models():
-            for attempt in range(max(1, self.p.max_retries)):
-                remaining = deadline - time.monotonic()
-                if remaining <= 0.5:
-                    raise LLMError(f"AI provider did not respond within the {self.p.step_budget:.0f}s step budget"
-                                   + (f" (last error: {last_error.message})" if last_error else ""), retryable=False)
-                emitted = False
-                parts: list[types.Part] = []
-                calls: list[ToolCall] = []
-                try:
-                    stream = await asyncio.wait_for(
-                        self.p._client.aio.models.generate_content_stream(
-                            model=model, contents=self.contents, config=self._config(allow_tools)),
-                        timeout=min(self.p.first_chunk_timeout, remaining))
-                    iterator = stream.__aiter__()
-                    first = True
-                    while True:
-                        remaining = deadline - time.monotonic()
-                        limit = self.p.first_chunk_timeout if first else self.p.chunk_timeout
-                        try:
-                            chunk = await asyncio.wait_for(iterator.__anext__(), timeout=max(0.1, min(limit, remaining)))
-                        except StopAsyncIteration:
-                            break
-                        first = False
-                        for cand in chunk.candidates or []:
-                            for part in (cand.content.parts if cand.content and cand.content.parts else []):
-                                parts.append(part)
-                                if part.function_call is not None:
-                                    fc = part.function_call
-                                    calls.append(ToolCall(id=fc.id or f"call_{uuid.uuid4().hex[:10]}",
-                                                          name=fc.name or "", arguments=dict(fc.args or {})))
-                                elif part.text and not part.thought:
-                                    emitted = True
-                                    yield TextDelta(part.text)
-                    self.model_used = model
-                    self.p.reset(model)
-                    self.contents.append(types.Content(role="model", parts=parts or [types.Part(text="")]))
-                    if calls:
-                        yield ToolCalls(calls)
-                    return
-                except genai_errors.APIError as exc:
-                    code = getattr(exc, "code", None)
-                    msg = f"Gemini API error {code} on {model}: {str(getattr(exc, 'message', '') or exc)[:200]}"
-                    last_error = LLMError(msg, retryable=code in RETRYABLE, status=code)
-                except TimeoutError:
-                    last_error = LLMError(f"Gemini timed out on {model}", retryable=True, status=408)
-                except OSError as exc:
-                    last_error = LLMError(f"Gemini request failed on {model}: {type(exc).__name__}", retryable=True)
-                except Exception as exc:  # httpx timeouts etc.
-                    name = type(exc).__name__
-                    last_error = LLMError(f"Gemini request failed on {model}: {name}",
-                                          retryable="Timeout" in name or "Connect" in name)
-                if emitted:
+        for busy_pass in range(2):
+            for model in self.p.candidate_models() if busy_pass == 0 else list(self.p.models):
+                for attempt in range(max(1, self.p.max_retries)):
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0.5:
+                        raise LLMError(f"AI provider did not respond within the {self.p.step_budget:.0f}s step budget"
+                                       + (f" (last error: {last_error.message})" if last_error else ""), retryable=False)
+                    emitted = False
+                    parts: list[types.Part] = []
+                    calls: list[ToolCall] = []
+                    try:
+                        stream = await asyncio.wait_for(
+                            self.p._client.aio.models.generate_content_stream(
+                                model=model, contents=self.contents, config=self._config(allow_tools)),
+                            timeout=min(self.p.first_chunk_timeout, remaining))
+                        iterator = stream.__aiter__()
+                        first = True
+                        while True:
+                            remaining = deadline - time.monotonic()
+                            limit = self.p.first_chunk_timeout if first else self.p.chunk_timeout
+                            try:
+                                chunk = await asyncio.wait_for(iterator.__anext__(), timeout=max(0.1, min(limit, remaining)))
+                            except StopAsyncIteration:
+                                break
+                            first = False
+                            for cand in chunk.candidates or []:
+                                for part in (cand.content.parts if cand.content and cand.content.parts else []):
+                                    parts.append(part)
+                                    if part.function_call is not None:
+                                        fc = part.function_call
+                                        calls.append(ToolCall(id=fc.id or f"call_{uuid.uuid4().hex[:10]}",
+                                                              name=fc.name or "", arguments=dict(fc.args or {})))
+                                    elif part.text and not part.thought:
+                                        emitted = True
+                                        yield TextDelta(part.text)
+                        self.model_used = model
+                        self.p.reset(model)
+                        self.contents.append(types.Content(role="model", parts=parts or [types.Part(text="")]))
+                        if calls:
+                            yield ToolCalls(calls)
+                        return
+                    except genai_errors.APIError as exc:
+                        code = getattr(exc, "code", None)
+                        msg = f"Gemini API error {code} on {model}: {str(getattr(exc, 'message', '') or exc)[:200]}"
+                        last_error = LLMError(msg, retryable=code in RETRYABLE, status=code)
+                    except TimeoutError:
+                        last_error = LLMError(f"Gemini timed out on {model}", retryable=True, status=408)
+                    except OSError as exc:
+                        last_error = LLMError(f"Gemini request failed on {model}: {type(exc).__name__}", retryable=True)
+                    except Exception as exc:  # httpx timeouts etc.
+                        name = type(exc).__name__
+                        last_error = LLMError(f"Gemini request failed on {model}: {name}",
+                                              retryable="Timeout" in name or "Connect" in name)
+                    if emitted:
+                        if not last_error.retryable:
+                            raise last_error
+                        # Overloaded mid-answer (Gemini sends 503 inside a 200 stream): the caller discards the
+                        # partial text and the step is retried / falls back like any other transient failure.
+                        yield TextReset()
                     if not last_error.retryable:
                         raise last_error
-                    # Overloaded mid-answer (Gemini sends 503 inside a 200 stream): the caller discards the
-                    # partial text and the step is retried / falls back like any other transient failure.
-                    yield TextReset()
-                if not last_error.retryable:
-                    raise last_error
-                if last_error.status in (408, 429, 503) or attempt >= 1:
-                    break  # overloaded / quota / slow / repeated failure: move to the fallback model now
-                delay = min(4.0, 1.0 * 2 ** attempt) * (0.5 + random.random())
-                delay = min(delay, max(0.0, deadline - time.monotonic() - 1))
-                log.warning("%s; retrying in %.1fs", last_error.message, delay)
-                await asyncio.sleep(delay)
-            self.p.trip(model)
-            log.warning("model %s unavailable (cooling down %.0fs), trying fallback", model, self.p.cooldown_seconds)
+                    if last_error.status in (408, 429, 503) or attempt >= 1:
+                        break  # overloaded / quota / slow / repeated failure: move to the fallback model now
+                    delay = min(4.0, 1.0 * 2 ** attempt) * (0.5 + random.random())
+                    delay = min(delay, max(0.0, deadline - time.monotonic() - 1))
+                    log.warning("%s; retrying in %.1fs", last_error.message, delay)
+                    await asyncio.sleep(delay)
+                self.p.trip(model)
+                log.warning("model %s unavailable (cooling down %.0fs), trying fallback", model, self.p.cooldown_seconds)
+            # Every model is overloaded / rate limited / slow: wait once and give the chain one more pass
+            # (Gemini 503 spikes are usually short) before giving up, if the step budget still allows it.
+            wait = min(self.p.busy_retry_delay, deadline - time.monotonic() - 5)
+            if busy_pass or last_error is None or last_error.status not in (408, 429, 503) or wait <= 0:
+                break
+            log.warning("all Gemini models busy (%s); retrying the chain in %.0fs", last_error.message, wait)
+            yield Notice("The AI service is busy, retrying…")
+            await asyncio.sleep(wait)
         raise last_error or LLMError("Gemini request failed")
 
     def add_tool_results(self, results: list[tuple[ToolCall, dict[str, Any]]]) -> None:

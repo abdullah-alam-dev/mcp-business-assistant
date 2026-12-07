@@ -35,7 +35,7 @@ from app.core.util import canonical_json
 from app.db.connection import open_db, transaction
 from app.governance import approvals
 from app.governance.audit import AuditSigner
-from app.llm.base import LLMError, LLMProvider, TextDelta, TextReset, ToolCall, ToolCalls, ToolDef
+from app.llm.base import LLMError, LLMProvider, Notice, TextDelta, TextReset, ToolCall, ToolCalls, ToolDef
 from app.mcp_client.client import BusinessMCPClient
 from app.security.rbac import USE_ASSISTANT, Principal
 
@@ -177,6 +177,8 @@ class Orchestrator:
                         if isinstance(ev, TextDelta):
                             text_parts.append(ev.text)
                             yield {"type": "text", "delta": ev.text}
+                        elif isinstance(ev, Notice):  # e.g. "busy, retrying" while the provider backs off
+                            yield {"type": "status", "message": ev.message}
                         elif isinstance(ev, TextReset):  # provider retries a step that failed mid-answer
                             del text_parts[step_text_start:]
                             yield {"type": "text_reset", "content": "".join(text_parts)}
@@ -205,10 +207,11 @@ class Orchestrator:
                 state["error"] = f"Turn exceeded the {self.s.agent_turn_deadline_seconds:.0f}s deadline"
                 yield {"type": "error", "message": state["error"] + "; partial results are shown."}
             except LLMError as exc:
-                state["error"] = exc.message
+                # Upstream details (model names, raw API payloads) stay in the server log only.
+                state["error"] = friendly_provider_error(exc)
                 state["stop_reason"] = "provider_error"
                 log.warning("provider error: %s", exc.message)
-                yield {"type": "error", "message": f"AI provider error: {exc.message}"}
+                yield {"type": "error", "message": state["error"]}
             except Exception as exc:  # never leak internals to the client
                 state["error"] = "internal error"
                 state["stop_reason"] = "internal_error"
@@ -313,6 +316,17 @@ class Orchestrator:
         timeline.append(entry)
         results.append((call, res))
         yield {"type": "tool_result", **entry}
+
+
+PROVIDER_BUSY = "The AI service is busy right now. Please try again in a moment."
+PROVIDER_UNAVAILABLE = "The AI service is not available right now. Please try again later."
+
+
+def friendly_provider_error(exc: LLMError) -> str:
+    """User-facing text for a provider failure: never echoes upstream messages or payloads."""
+    if exc.status in (400, 401, 403, 404):  # bad key / permission / unknown model: a configuration problem
+        return PROVIDER_UNAVAILABLE
+    return PROVIDER_BUSY  # overload, rate limit, timeouts, step budget, network
 
 
 def _result_summary(data: Any) -> str:

@@ -98,6 +98,21 @@ describe('critical journeys', () => {
     expect((chatCall.init!.headers as Record<string, string>)['X-CSRF-Token']).toBe('csrf-123')
   })
 
+  it('shows the busy status while the provider backs off', async () => {
+    loggedIn = true
+    document.cookie = 'ba_csrf=csrf-123; path=/'
+    mockBackend({
+      '/api/chat': () => sse([
+        { type: 'start', conversation_id: 'c1', provider: { name: 'gemini', model: 'gemini-3.8-flash', simulated: false, label: 'Gemini' } },
+        { type: 'status', message: 'The AI service is busy, retrying…' },
+      ], true),
+    })
+    render(<App />)
+    await userEvent.type(await screen.findByLabelText('Message'), 'hello')
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText('The AI service is busy, retrying…')).toBeInTheDocument()
+  })
+
   it('replaces a half-streamed answer when the provider retries mid-answer (text_reset)', async () => {
     loggedIn = true
     document.cookie = 'ba_csrf=csrf-123; path=/'
