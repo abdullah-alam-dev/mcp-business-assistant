@@ -45,6 +45,8 @@ _NUMBER_TOKENS = {"z", "score", "threshold", "elasticity", "avg", "cover", "rati
 _COUNT_TOKENS = {"count", "units", "unit", "quantity", "days", "day", "orders", "entries", "returned", "matches",
                  "months", "steps", "size", "invoices", "findings", "calls", "records", "lines", "n", "checked",
                  "affected", "customers", "products", "supplied", "level"}
+# Amount tokens outrank count tokens: unit_price / unit_cost are money even though "unit" is a count token.
+_MONEY_TOKENS = {"price", "cost"}
 
 
 # metric family -> (field-name tokens, text phrases). Checked in order (specific before generic).
@@ -145,6 +147,8 @@ def _kind_for_key(key: str, val: Any) -> Kind:
         return "percent"
     if toks & _NUMBER_TOKENS:
         return "number"
+    if toks & _MONEY_TOKENS:
+        return "money"
     if toks & _COUNT_TOKENS:
         return "count"
     return "count" if isinstance(val, int) else "money"
@@ -367,6 +371,21 @@ def _find_family(text: str) -> tuple[str | None, bool, int]:
     return best
 
 
+_ADJACENT = 10  # chars between a metric phrase and its figure that still count as "directly before"
+
+
+def _leading_family(after: str) -> str | None:
+    """Metric family of a phrase that immediately follows a figure ("$0.00 overdue", "$5 in revenue")."""
+    low = after.lower().lstrip(" *_")  # skip markdown emphasis closing the figure: "**$0.00** overdue"
+    for fam, _, phrases in _FAMILIES:
+        if fam == "cash":  # "$48,500 paid to ExpoEvents": after a figure, paid/collected are verbs, not metrics
+            continue
+        for ph in phrases:
+            if re.match(r"(?:in\s+)?" + re.escape(ph) + r"\b", low):
+                return fam
+    return None
+
+
 def _attach_semantics(c: Claim, line: str, spans: list[tuple[int, int]], idx: int, header: list[str] | None,
                       entity_labels: set[str]) -> None:
     before, after = _clause(line, spans, idx)
@@ -379,9 +398,13 @@ def _attach_semantics(c: Claim, line: str, spans: list[tuple[int, int]], idx: in
         per_text = head
     else:
         fam, anyp, dist = _find_family(before)
-        if fam is None and not anyp:
-            fam2, anyp2, _ = _find_family(after[::-1][::-1])
-            fam, anyp = fam2, anyp2
+        lead = _leading_family(after)
+        if lead is not None and (dist >= _ADJACENT or (fam is None and not anyp)):
+            # "... by outstanding balance, but has $0.00 overdue": a metric word directly after the figure
+            # names it more reliably than a phrase further back; a phrase right before it still wins.
+            fam, anyp = lead, False
+        elif fam is None and not anyp:
+            fam, anyp, _ = _find_family(after)
         low = before.lower()
         found = [(m.start(), e) for e in entity_labels for m in re.finditer(r"\b" + re.escape(e) + r"\b", low)]
         ents = {max(found)[1]} if found else set()

@@ -125,3 +125,39 @@ def test_written_dates_are_not_claims() -> None:
     """Regression from the live Gemini run: 'as of November 28, 2026' produced a false 'unsupported 28'."""
     r = v("As of November 28, 2026 (and 3 Oct 2026), receivables are $781,894.72 [T1].")
     assert r["numeric_claims"] == 1 and r["verified"] == 1
+
+
+SIM = Evidence("T5", "simulate_price_change", {
+    "products": [{"product_id": 8, "name": '27" 4K Monitor', "current_price": 429.0, "new_price": 463.32,
+                  "unit_cost": 322.56, "units_sold_lookback": 118, "new_margin_pct": 30.38}]})
+REC = Evidence("T6", "get_record", {"id": 8, "name": '27" 4K Monitor', "unit_price": 429.0, "unit_cost": 322.56,
+                                    "quantity_on_hand": 31})
+
+
+def test_unit_price_and_unit_cost_are_money_not_counts() -> None:
+    """Regression from the live Gemini run: every 'Unit Cost' cell of a price simulation was flagged unsupported
+    because the 'unit' token classified unit_cost (and unit_price) as a count."""
+    table = ("Simulation [T5]:\n\n| Product | Current Price | New Price | Unit Cost | Units Sold |\n|---|---|---|---|---|\n"
+             '| 27" 4K Monitor | $429.00 | $463.32 | $322.56 | 118 |')
+    r = v(table, SIM)
+    assert r["verified"] == 4 and r["unmatched"] == []
+    r = v('The 27" 4K Monitor sells at a unit price of $429.00 and costs $322.56 per unit, with 31 on hand [T6].', REC)
+    assert r["verified"] == 3 and r["unmatched"] == []
+
+
+def test_metric_word_right_after_the_figure_wins_over_a_distant_one() -> None:
+    """Regression from the live Gemini run: '... by outstanding balance, but currently has $0.00 overdue' was
+    flagged misattributed (outstanding) although the figure is explicitly the overdue amount."""
+    ev = Evidence("T1", "get_customer_balances", {"customers": [
+        {"customer_id": 40, "name": "Northstar Bank", "outstanding_balance": 67874.2, "overdue_amount": 0.0}]})
+    for figure in ("$0.00", "**$0.00**"):
+        r = v(f"Northstar Bank ranks high by outstanding balance, but currently has {figure} overdue [T1].", ev)
+        assert r["verified"] == 1 and r["misattributed"] == 0
+    # a metric phrase directly before the figure still decides it
+    r = v("Northstar Bank has an outstanding balance of $67,874.20 overdue for review [T1].", ev)
+    assert r["verified"] == 1 and r["misattributed"] == 0
+    # a verb after the figure is not a metric: this expense amount stays an expense
+    exp = Evidence("T2", "detect_anomalies", {"findings": [{"type": "expense_outlier", "expenses": [
+        {"expense_id": 307, "category": "Marketing", "amount": 48500.0}]}]})
+    r = v("A Marketing expense booked by the events team for **$48,500.00** paid to ExpoEvents Intl [T2].", exp)
+    assert r["verified"] == 1 and r["misattributed"] == 0
