@@ -4,6 +4,7 @@ strict turn deadline (F-M13), evidence verification wiring (F-H4)."""
 from __future__ import annotations
 
 import asyncio
+import re
 import sqlite3
 import time
 from collections.abc import AsyncIterator
@@ -176,3 +177,5 @@ def test_system_prompt_keeps_its_rules_confidential() -> None:
     assert "Riley Chen" in prompt and "{" not in prompt  # formats cleanly
     assert 'no "rule 4"' in prompt and "never list raw permission identifiers" in prompt
     assert "plain business language" in prompt
+    # unnumbered, so there is no "rule N" (or a stray "[10]") for the model to point at
+    assert not re.search(r"(?m)^\d+\. ", prompt)
