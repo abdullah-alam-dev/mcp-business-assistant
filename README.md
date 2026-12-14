@@ -1,63 +1,48 @@
-<p align="center">
-  <img src="docs/assets/banner.png" alt="MCP Business Assistant: AI that analyses your business data and can never change it without verified human approval" width="100%">
-</p>
+<div align="center">
 
-<h1 align="center">🛡️ MCP Business Assistant</h1>
+<img src="docs/readme/hero-constellation.svg" alt="MCP Business Assistant — 22 typed MCP tools orbiting a human-approval shield, data pulses travelling the wires" width="100%">
 
-<p align="center"><b>Ask your business anything. Let the AI change <i>nothing</i> — until a human cryptographically says yes.</b></p>
+# 🛡️ MCP Business Assistant
 
-<p align="center">
-  <i>"Why did our profit decrease this month?"</i> → a grounded answer, every figure checked against its source.<br>
-  <i>"Increase the price of these products by 5%."</i> → a signed proposal that <b>cannot execute</b> until a second human approves the exact change set.
-</p>
+### Ask your business anything. Let the AI change *nothing* — until a human cryptographically says yes.
 
-<p align="center"><a href="https://abdullah-code-mcp-business-assistant.hf.space"><img src="https://img.shields.io/badge/%E2%96%B6_Open_the_live_demo_%E2%80%94_sign_in_as_manager,_approve_as_ops-1d6b5a?style=for-the-badge&logoColor=white" alt="Open the live demo"/></a></p>
+*"Why did our profit decrease this month?"* → a grounded answer, every figure checked against its source.<br>
+*"Increase the price of these products by 5%."* → a signed proposal that **cannot execute** until a second human approves the exact change set.
 
-<p align="center">
-  <b>▶ Live demo (real Google Gemini):</b> <a href="https://abdullah-code-mcp-business-assistant.hf.space">abdullah-code-mcp-business-assistant.hf.space</a><br>
-  Sign in as <code>manager / Manager#2026!</code> to ask &amp; propose — then as <code>ops / Ops#2026!</code> to approve.<br>
-  <sub>Synthetic demo data, intentional public demo accounts. A sleeping Space can take ~45 s to wake; free-tier Gemini occasionally asks you to retry.</sub>
-</p>
+[![▶ Open the live demo — sign in as manager, approve as ops](https://img.shields.io/badge/%E2%96%B6_Open_the_live_demo_%E2%80%94_sign_in_as_manager,_approve_as_ops-1d6b5a?style=for-the-badge&logoColor=white)](https://abdullah-code-mcp-business-assistant.hf.space)
 
-<p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white">
-  <img alt="MCP SDK" src="https://img.shields.io/badge/MCP_Python_SDK-2.3-4f46e5">
-  <img alt="Gemini" src="https://img.shields.io/badge/Google_Gemini-function_calling-8E75B2?logo=googlegemini&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white">
-  <img alt="React" src="https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white">
-  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white">
-  <br>
-  <a href="https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Backend tests" src="https://img.shields.io/badge/backend_tests-358_passing-brightgreen">
-  <img alt="Coverage" src="https://img.shields.io/badge/coverage-91%25-brightgreen">
-  <img alt="Browser E2E" src="https://img.shields.io/badge/Playwright_E2E-4%2F4_·_WCAG_AA-brightgreen?logo=playwright">
-  <img alt="Lint" src="https://img.shields.io/badge/ruff-0_findings-brightgreen">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
-</p>
+**▶ Live demo (real Google Gemini):** [abdullah-code-mcp-business-assistant.hf.space](https://abdullah-code-mcp-business-assistant.hf.space)<br>
+Sign in as `manager / Manager#2026!` to ask & propose — then as `ops / Ops#2026!` to approve.<br>
+<sub>Synthetic demo data, intentional public demo accounts. A sleeping Space can take ~45 s to wake; free-tier Gemini occasionally asks you to retry.</sub>
 
-<p align="center">
-  <b>22</b> typed MCP tools &nbsp;·&nbsp; <b>0</b> SQL from the model, ever &nbsp;·&nbsp; <b>358</b> backend tests, <b>91%</b> coverage<br>
-  <b>16</b> frontend tests &nbsp;·&nbsp; <b>4/4</b> Playwright journeys (WCAG 2 A/AA) &nbsp;·&nbsp; <b>8/8</b> live Gemini scenarios, <b>0</b> misattributed figures
-</p>
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![MCP SDK](https://img.shields.io/badge/MCP_Python_SDK-2.3-4f46e5)
+![Gemini](https://img.shields.io/badge/Google_Gemini-function_calling-8E75B2?logo=googlegemini&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
+[![CI](https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullah-alam-dev/mcp-business-assistant/actions/workflows/ci.yml)
+![Backend tests](https://img.shields.io/badge/backend_tests-358_passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen)
+![Browser E2E](https://img.shields.io/badge/Playwright_E2E-4%2F4_·_WCAG_AA-brightgreen?logo=playwright)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-<p align="center">
-  <a href="#-your-first-60-seconds">First 60 seconds</a> ·
-  <a href="#-why-this-is-different">Why it's different</a> ·
-  <a href="#-screenshots">Screenshots</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-proof-not-promises">Proof</a> ·
-  <a href="#-quick-start">Quick start</a> ·
-  <a href="#-architecture--repo-map">Architecture</a> ·
-  <a href="#-honest-limitations">Limitations</a> ·
-  <a href="#-roadmap">Roadmap</a>
-</p>
+<img src="docs/readme/stats-strip.svg" alt="Proof strip: 22 typed MCP tools, 358 backend tests, 91 percent coverage, 4 of 4 Playwright journeys, Ed25519 signed approvals" width="100%">
+
+| 🔌 22 typed MCP tools | 🚫 0 SQL from the model | 🧪 358 tests · 91% coverage | 🎭 4/4 Playwright journeys | ✍️ Ed25519 approvals |
+|:---:|:---:|:---:|:---:|:---:|
+| genuine MCP architecture | ever | gated in CI (≥85%) | WCAG 2 A/AA | separation of duties |
+
+[**First 60 seconds**](#-your-first-60-seconds) · [**Why it's different**](#-why-this-is-different) · [**Screenshots**](#-screenshots) · [**How it works**](#-how-it-works) · [**The 22 tools**](#-the-22-tools) · [**Security model**](#-security-model) · [**Proof**](#-proof-not-promises) · [**Quick start**](#-quick-start) · [**Architecture**](#-architecture--repo-map) · [**Limitations**](#-honest-limitations) · [**Roadmap**](#-roadmap)
+
+</div>
 
 ---
 
 Most "AI + database" demos hand a language model a SQL prompt and hope. This is the opposite bet: a production-grade business assistant built on a **genuine Model Context Protocol architecture**, where the model is treated as *untrusted by design*. It can read through 22 typed tools, explain what it finds with evidence-linked citations, and *propose* changes — but the physics of the system make it impossible for it to change a single row on its own. Every mutation is independently re-validated, signed, and executed only after verified human approval.
 
 <div align="center">
-<img src="docs/readme/tool-constellation.svg" alt="Animated constellation of 22 typed MCP tools lighting in sequence around a human-approval shield" width="100%">
+<img src="docs/readme/terminal-story.svg" alt="Animated terminal: manager proposes a price increase, self-approval is blocked with 403 separation of duties, ops approves, Ed25519 seal, audit chain verified" width="100%">
 </div>
 
 ## 🚀 Your first 60 seconds
@@ -69,6 +54,10 @@ Most "AI + database" demos hand a language model a SQL prompt and hope. This is 
 5. **Verify the trail:** open the audit viewer and watch the HMAC hash chain + Ed25519-signed anchors verify end to end.
 
 More prompts worth trying: *"Identify unusual transactions and explain why."* · *"Add a new product … with 12 units in stock and record a $650 freight expense, all as one change."* (an atomic multi-entity workflow — all-or-nothing).
+
+<div align="center">
+<img src="docs/readme/divider.svg" alt="Propose, seal, human approves, execute once, verify" width="100%">
+</div>
 
 ## ✨ Why this is different
 
@@ -144,7 +133,34 @@ sequenceDiagram
   API->>API: signature · expiry · versions · field-level rebase → ONE transaction
 ```
 
-**The 22 tools** span search, aggregation, financial summaries, profit-variance decomposition, receivables aging (including historical as-of), low stock, customer/supplier histories, anomaly detection, reports, what-if simulations, approval status, and five `propose_*` tools — including **atomic multi-entity workflows** (new supplier → new product → opening stock → freight expense, all-or-nothing). Full reference: [All 22 MCP tools](docs/MCP_TOOLS.md).
+## 🧰 The 22 tools
+
+Every tool is typed at both ends — input schema *and* closed output schema — discovered dynamically by the model, never keyword-routed. Full reference: [All 22 MCP tools](docs/MCP_TOOLS.md).
+
+| # | Tool | What it does |
+|---:|---|---|
+| 1 | `describe_business_schema` | The business schema the model may reason about |
+| 2 | `search_records` | Whitelisted record search — no SQL from the model |
+| 3 | `get_record` | One record, exactly |
+| 4 | `aggregate_records` | Grouped aggregates over whitelisted fields |
+| 5 | `get_financial_summary` | The headline numbers, sourced |
+| 6 | `get_monthly_trend` | Month-by-month movement |
+| 7 | `analyze_profit_change` | Profit-variance decomposition — *why* it moved |
+| 8 | `get_overdue_invoices` | Who owes, how late |
+| 9 | `get_customer_balances` | Receivables aging, incl. historical as-of |
+| 10 | `get_low_stock_products` | What needs restocking |
+| 11 | `get_customer_history` | A customer's full story |
+| 12 | `get_supplier_history` | A supplier's full story |
+| 13 | `detect_anomalies` | Transparent anomaly detection with method + evidence |
+| 14 | `generate_business_report` | Printable business report |
+| 15 | `simulate_price_change` | What-if pricing, zero writes |
+| 16 | `simulate_restock` | What-if restocking, zero writes |
+| 17 | `propose_record_update` | Propose an update — inert until approved |
+| 18 | `propose_record_creation` | Propose a creation — inert until approved |
+| 19 | `propose_record_deletion` | Propose a deletion — needs a second approver |
+| 20 | `propose_price_adjustment` | Propose bulk pricing — needs a second approver |
+| 21 | `propose_workflow` | Atomic multi-entity workflow, all-or-nothing |
+| 22 | `get_approval_status` | Where a proposal stands |
 
 **Standout capabilities**
 
@@ -154,7 +170,17 @@ sequenceDiagram
 - **Bounded, resilient AI.** Per-step provider budget, first-chunk timeout, persisted circuit breaker, strict turn deadline, chat cancellation that persists partial answers.
 - **Premium UI.** Streaming chat, MCP timeline, approval center with before/after diffs and live staleness checks, period-filtered dashboard, Insights (anomalies, printable reports, simulators), record explorer, audit viewer, light and dark mode, responsive drawers.
 
-More detail: [Architecture](docs/ARCHITECTURE.md) · [Security model and threat assumptions](docs/SECURITY.md) · [HTTP API](docs/API.md)
+## 🔐 Security model
+
+The model is **untrusted by design** — every guarantee below is enforced by architecture, not by prompting:
+
+- **Ed25519-isolated identities.** Each tool call carries a single-use assertion bound to the exact tool + argument hash. MCP processes hold only the public key: they can verify identities, **never mint them**.
+- **Separation of duties.** Bulk, delete and workflow changes require a **second, different human approver** who confirms the exact SHA-256 payload hash. Self-approval returns **403**.
+- **Cryptographically verified approvals.** Proposals are independently re-validated and HMAC-signed by the trusted API; signature, expiry, versions and field-level rebase are checked before **one atomic transaction** executes — exactly once, proven by an 8-thread race test.
+- **Least privilege at the database.** The MCP process's SQLite authorizer physically denies writes to business tables; proposals are INSERT-only and inert until sealed.
+- **Tamper-evident audit.** HMAC hash chain plus Ed25519-signed, chained external anchors — rewrite, truncation and replacement are detectable.
+
+Full model and threat assumptions: [Security model](docs/SECURITY.md) · [Architecture](docs/ARCHITECTURE.md) · [HTTP API](docs/API.md)
 
 <div align="center">
 <img src="docs/readme/audit-chain.svg" alt="Animated audit chain: HMAC-chained entries forming one by one, 358 backend tests, 91 percent coverage" width="100%">
@@ -164,7 +190,7 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Security model and threat 
 
 | Check | Result |
 |---|---|
-| Backend test suite | **358 passed, 0 failed** (pytest) · **91%** line coverage, gated in CI |
+| Backend test suite | **358 passed, 0 failed** (pytest) · **91%** line coverage, gated in CI (≥85%) |
 | Frontend | **16** unit/accessibility tests (Vitest + axe) · `tsc` clean · production build |
 | Real browser (Playwright, Chromium) | **4/4** journeys incl. second-approver flow, 390 px mobile, **axe WCAG 2 A/AA incl. colour contrast** (light + dark) |
 | Live Gemini, 8 scenarios | **8/8** completed in **3–20 s**; business data unchanged in all 8; 170 figures checked → 168 verified, 2 derived, **0 misattributed** |
@@ -238,4 +264,12 @@ docs/      architecture · security model · API · MCP tool reference · live G
 
 ---
 
-<p align="center"><b>An AI you can actually trust with the books — because trust was never required. The architecture enforces it.</b></p>
+<div align="center">
+
+<img src="docs/readme/divider.svg" alt="Propose, seal, human approves, execute once, verify" width="100%">
+
+### An AI you can actually trust with the books — because trust was never required. The architecture enforces it.
+
+**[▶ Open the live demo](https://abdullah-code-mcp-business-assistant.hf.space)** · sign in as `manager / Manager#2026!`, approve as `ops / Ops#2026!`
+
+</div>
