@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img"><style>text{font-family:Verdana,Geneva,sans-serif}
+@keyframes pulse{0%{opacity:.9;transform:scale(.35)}70%{opacity:0}100%{opacity:0;transform:scale(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes dash{to{stroke-dashoffset:-40}}
+@keyframes sweep{0%{transform:translateX(-350px) skewX(-18deg)}100%{transform:translateX(1400px) skewX(-18deg)}}
+.ring{transform-origin:center;transform-box:fill-box;animation:pulse 2.6s ease-out infinite}
+.blink{animation:blink 1.6s ease-in-out infinite}
+.floaty{animation:floaty 4s ease-in-out infinite}
+.flow{stroke-dasharray:8 8;animation:dash 1.2s linear infinite}
+
+@keyframes card{0%{opacity:0;transform:translateX(-40px)}12%,100%{opacity:1;transform:translateX(0)}}
+.card{animation:card 7s ease-in-out infinite}
+@keyframes stamp{0%,52%{opacity:0;transform:scale(2.2) rotate(-18deg)}62%,92%{opacity:1;transform:scale(1) rotate(-10deg)}100%{opacity:0}}
+.stamp{transform-origin:905px 175px;animation:stamp 7s ease-in-out infinite}
+@keyframes block{0%,18%{opacity:0}26%,46%{opacity:1}54%,100%{opacity:.18}}
+.block{animation:block 7s ease-in-out infinite}
+</style>
+<rect width="1200" height="340" rx="24" fill="#070d1d"/>
+<text x="60" y="58" font-size="28" font-weight="bold" fill="#f4f7ff">✍️ PROPOSE → ⛔ 403 → ✅ APPROVE → 🔏 SEALED</text>
+<g class="card"><rect x="60" y="100" width="330" height="170" rx="18" fill="#111c33" stroke="#4cc9f0" stroke-width="2"/>
+<text x="92" y="142" font-size="20" font-weight="bold" fill="#dff4ff">manager proposes</text>
+<text x="92" y="182" font-size="17" fill="#b9c9e8">“Raise these prices 5%”</text>
+<text x="92" y="222" font-size="15" fill="#7f93b8">exact change set · signed proposal</text></g>
+<path d="M400 185 H500" stroke="#4cc9f0" stroke-width="4" class="flow"/><text x="450" y="172" text-anchor="middle" font-size="30">➜</text>
+<g class="block"><rect x="510" y="100" width="250" height="170" rx="18" fill="#2a1220" stroke="#ff5d73" stroke-width="3"/>
+<text x="635" y="165" text-anchor="middle" font-size="44" font-weight="bold" fill="#ff5d73">403</text>
+<text x="635" y="205" text-anchor="middle" font-size="16" fill="#f2c4cc">same human cannot</text>
+<text x="635" y="230" text-anchor="middle" font-size="16" fill="#f2c4cc">approve their own change</text></g>
+<path d="M770 185 H845" stroke="#3ddc97" stroke-width="4" class="flow"/>
+<rect x="855" y="100" width="285" height="170" rx="18" fill="#0e2a20" stroke="#3ddc97" stroke-width="2"/>
+<text x="997" y="142" text-anchor="middle" font-size="20" font-weight="bold" fill="#dff7ec">ops approves</text>
+<text x="997" y="182" text-anchor="middle" font-size="16" fill="#b9d8ca">Ed25519-verified identity</text>
+<g class="stamp"><circle cx="997" cy="222" r="34" fill="none" stroke="#ffd166" stroke-width="4"/><text x="997" y="230" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffd166">SEALED</text></g>
+<text x="60" y="312" font-size="16" fill="#7f93b8">Separation of duties, enforced by cryptography — not by a polite prompt.</text></svg>
