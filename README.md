@@ -2,7 +2,22 @@
   <img src="docs/assets/banner.png" alt="MCP Business Assistant: AI that analyses your business data and can never change it without verified human approval" width="100%">
 </p>
 
+<h1 align="center">🛡️ MCP Business Assistant</h1>
+
+<p align="center"><b>Ask your business anything. Let the AI change <i>nothing</i> — until a human cryptographically says yes.</b></p>
+
+<p align="center">
+  <i>"Why did our profit decrease this month?"</i> → a grounded answer, every figure checked against its source.<br>
+  <i>"Increase the price of these products by 5%."</i> → a signed proposal that <b>cannot execute</b> until a second human approves the exact change set.
+</p>
+
 <p align="center"><a href="https://abdullah-code-mcp-business-assistant.hf.space"><img src="https://img.shields.io/badge/%E2%96%B6_Open_the_live_demo_%E2%80%94_sign_in_as_manager,_approve_as_ops-1d6b5a?style=for-the-badge&logoColor=white" alt="Open the live demo"/></a></p>
+
+<p align="center">
+  <b>▶ Live demo (real Google Gemini):</b> <a href="https://abdullah-code-mcp-business-assistant.hf.space">abdullah-code-mcp-business-assistant.hf.space</a><br>
+  Sign in as <code>manager / Manager#2026!</code> to ask &amp; propose — then as <code>ops / Ops#2026!</code> to approve.<br>
+  <sub>Synthetic demo data, intentional public demo accounts. A sleeping Space can take ~45 s to wake; free-tier Gemini occasionally asks you to retry.</sub>
+</p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white">
@@ -20,19 +35,38 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
-<p align="center"><b>A production-grade AI business assistant built on a <i>genuine</i> Model Context Protocol architecture.</b><br>
-Ask questions in plain English, get answers grounded in your database with every figure verified against its source,
-and propose changes that execute <b>only</b> after independent, cryptographically verified human approval.</p>
+<p align="center">
+  <b>22</b> typed MCP tools &nbsp;·&nbsp; <b>0</b> SQL from the model, ever &nbsp;·&nbsp; <b>358</b> backend tests, <b>91%</b> coverage<br>
+  <b>16</b> frontend tests &nbsp;·&nbsp; <b>4/4</b> Playwright journeys (WCAG 2 A/AA) &nbsp;·&nbsp; <b>8/8</b> live Gemini scenarios, <b>0</b> misattributed figures
+</p>
 
-> The **CI** badge is live (lint, 358 tests with a coverage gate, typecheck, Vitest, build, Docker image + health smoke test). Other badges show measured results; see the [verification reports](docs/reports/).
-
-**▶ Live demo: https://abdullah-code-mcp-business-assistant.hf.space** (real Google Gemini) — sign in with the demo accounts listed under Quick start (`manager / Manager#2026!`; second approver `ops / Ops#2026!`).
+<p align="center">
+  <a href="#-your-first-60-seconds">First 60 seconds</a> ·
+  <a href="#-why-this-is-different">Why it's different</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-proof-not-promises">Proof</a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-architecture--repo-map">Architecture</a> ·
+  <a href="#-honest-limitations">Limitations</a> ·
+  <a href="#-roadmap">Roadmap</a>
+</p>
 
 ---
 
-## Why this project is different
+Most "AI + database" demos hand a language model a SQL prompt and hope. This is the opposite bet: a production-grade business assistant built on a **genuine Model Context Protocol architecture**, where the model is treated as *untrusted by design*. It can read through 22 typed tools, explain what it finds with evidence-linked citations, and *propose* changes — but the physics of the system make it impossible for it to change a single row on its own. Every mutation is independently re-validated, signed, and executed only after verified human approval.
 
-Most "AI + database" demos let a model run SQL. This one is designed so the model **cannot** change data, even if it is fully compromised:
+## 🚀 Your first 60 seconds
+
+1. **Open the [live demo](https://abdullah-code-mcp-business-assistant.hf.space)** and sign in as `manager / Manager#2026!`.
+2. **Ask:** *"Why did our profit decrease this month?"* — watch the live MCP timeline stream each tool call, then check the `[T1]` citation chips: every figure is verified against the exact tool result it came from.
+3. **Propose:** *"Identify products that require restocking"*, then *"Increase the price of these products by 5%."* You get a before/after approval card — and if you try to approve your own bulk change, the system refuses: **403, separation of duties**.
+4. **Approve as the second human:** sign out, sign in as `ops / Ops#2026!`, open the Approval Center, confirm the exact SHA-256 payload hash, and approve. Only now does the change execute — atomically, exactly once.
+5. **Verify the trail:** open the audit viewer and watch the HMAC hash chain + Ed25519-signed anchors verify end to end.
+
+More prompts worth trying: *"Identify unusual transactions and explain why."* · *"Add a new product … with 12 units in stock and record a $650 freight expense, all as one change."* (an atomic multi-entity workflow — all-or-nothing).
+
+## ✨ Why this is different
 
 | | Typical LLM-SQL demo | **This project** |
 |---|---|---|
@@ -44,7 +78,9 @@ Most "AI + database" demos let a model run SQL. This one is designed so the mode
 | Audit | Log table | **HMAC hash chain** plus **Ed25519-signed, chained external anchors**; rewrite, truncation and replacement are detectable |
 | Failure handling | Crash | **Supervised MCP subprocess pool** with automatic respawn, truthful health (503) and idempotent retries |
 
-## Screenshots
+> The **CI** badge above is live (lint, 358 tests with a coverage gate, typecheck, Vitest, build, Docker image + health smoke test). Other badges show measured results; see the [verification reports](docs/reports/).
+
+## 📸 Screenshots
 
 > Captured from the running application with synthetic data. The chat screenshots use the clearly labelled **deterministic test provider**; real Gemini transcripts are in [`docs/live-gemini-run.md`](docs/live-gemini-run.md).
 
@@ -62,7 +98,9 @@ Most "AI + database" demos let a model run SQL. This one is designed so the mode
 <img src="docs/assets/mobile.png" width="24%"> <img src="docs/assets/login.png" width="49%">
 </details>
 
-## Architecture
+## 🔌 How it works
+
+Gemini never touches the database. It discovers tools dynamically (`tools/list`) from separate MCP server subprocesses — official Python SDK, stdio transport, typed input **and closed output schemas**, plus resources and prompts — and chooses among them by description; there is no keyword routing. Each call carries a single-use Ed25519 identity assertion bound to that exact tool and argument hash, which the MCP process can verify but never mint. Reads flow back as evidence; writes stop at *unsealed, inert* proposals until the trusted API re-validates, signs, and a human approves.
 
 ```mermaid
 flowchart LR
@@ -98,32 +136,32 @@ sequenceDiagram
   API->>API: signature · expiry · versions · field-level rebase → ONE transaction
 ```
 
-More detail: [Architecture](docs/ARCHITECTURE.md) · [Security model and threat assumptions](docs/SECURITY.md) · [HTTP API](docs/API.md) · [All 22 MCP tools](docs/MCP_TOOLS.md)
+**The 22 tools** span search, aggregation, financial summaries, profit-variance decomposition, receivables aging (including historical as-of), low stock, customer/supplier histories, anomaly detection, reports, what-if simulations, approval status, and five `propose_*` tools — including **atomic multi-entity workflows** (new supplier → new product → opening stock → freight expense, all-or-nothing). Full reference: [All 22 MCP tools](docs/MCP_TOOLS.md).
 
-## Standout capabilities
+**Standout capabilities**
 
-- **Genuine MCP.** Official Python SDK (`MCPServer` / `mcp.Client`), separate stdio subprocesses, dynamic `tools/list` discovery, typed input **and closed output schemas**, resources and prompts. Gemini chooses tools from their descriptions; there is no keyword routing.
-- **22 MCP tools.** Search, aggregation, financial summaries, profit-variance decomposition, receivables aging (including historical as-of), low stock, customer/supplier histories, anomaly detection, reports, what-if simulations, approval status, and five `propose_*` tools including **atomic multi-entity workflows** (e.g. new supplier → new product → opening stock → freight expense, all-or-nothing).
-- **Human-in-the-loop that cannot be bypassed.** Unsealed requests are inert; there is replay, tamper and expiry protection, field-level-safe rebasing, per-turn and per-user quotas, and an 8-thread race test proving exactly-once execution.
+- **Human-in-the-loop that cannot be bypassed.** Unsealed requests are inert; replay, tamper and expiry protection; field-level-safe rebasing; per-turn and per-user quotas; an 8-thread race test proving exactly-once execution.
 - **Evidence-grounded answers.** `[T1]` citation chips link to the exact tool call. Misattributed or unsupported figures are flagged in the UI ("value belongs to Nimbus Cloud Labs, text says Zephyr Travel").
-- **Transparent anomaly detection.** Log-scale robust z-scores plus explicit rules, each finding with its method and evidence. Validated on **12 independently generated businesses** (100% recall; rule types 100% precision).
+- **Transparent anomaly detection.** Log-scale robust z-scores plus explicit rules, each finding with its method and evidence — validated on **12 independently generated businesses** (100% recall; rule types 100% precision).
 - **Bounded, resilient AI.** Per-step provider budget, first-chunk timeout, persisted circuit breaker, strict turn deadline, chat cancellation that persists partial answers.
 - **Premium UI.** Streaming chat, MCP timeline, approval center with before/after diffs and live staleness checks, period-filtered dashboard, Insights (anomalies, printable reports, simulators), record explorer, audit viewer, light and dark mode, responsive drawers.
 
-## Verified results
+More detail: [Architecture](docs/ARCHITECTURE.md) · [Security model and threat assumptions](docs/SECURITY.md) · [HTTP API](docs/API.md)
+
+## ✅ Proof, not promises
 
 | Check | Result |
 |---|---|
-| Backend test suite | **358 passed, 0 failed** (pytest) · **91%** line coverage |
+| Backend test suite | **358 passed, 0 failed** (pytest) · **91%** line coverage, gated in CI |
 | Frontend | **16** unit/accessibility tests (Vitest + axe) · `tsc` clean · production build |
 | Real browser (Playwright, Chromium) | **4/4** journeys incl. second-approver flow, 390 px mobile, **axe WCAG 2 A/AA incl. colour contrast** (light + dark) |
 | Live Gemini, 8 scenarios | **8/8** completed in **3–20 s**; business data unchanged in all 8; 170 figures checked → 168 verified, 2 derived, **0 misattributed** |
 | Load (20 concurrent users, real server) | 180 requests, **0 errors**, chat p95 2.1 s (deterministic provider) |
 | Adversarial | Forged, replayed and rebound identities; tampered, unsealed and stale approvals; SQL and prompt injection; audit rewrite, truncation and anchor replacement: **all rejected or detected by tests** |
 
-Full evidence: [audit](docs/reports/COMPLETE_PROJECT_AUDIT_REPORT.md) → [remediation](docs/reports/FINAL_PROJECT_VERIFICATION_REPORT.md) → [acceptance](docs/reports/ULTIMATE_PROJECT_ACCEPTANCE_REPORT.md).
+Full evidence: [audit](docs/reports/COMPLETE_PROJECT_AUDIT_REPORT.md) → [remediation](docs/reports/FINAL_PROJECT_VERIFICATION_REPORT.md) → [acceptance](docs/reports/ULTIMATE_PROJECT_ACCEPTANCE_REPORT.md) · [live Gemini transcript](docs/live-gemini-run.md).
 
-## Quick start
+## ⚡ Quick start
 
 Prerequisites: Python 3.12+ (tested on 3.14) and Node 20+ (tested on 24).
 
@@ -143,8 +181,6 @@ cd frontend && npm ci && npm run dev    # http://localhost:5173
 Demo accounts (only when `DEMO_MODE=true`): `manager / Manager#2026!` proposes; `ops / Ops#2026!` is the second approver; `admin / Admin#2026!`; `viewer / Viewer#2026!`.
 **Production:** `DEMO_MODE=false`, `BOOTSTRAP_ADMIN_PASSWORD`, `COOKIE_SECURE=true`, and an off-host `AUDIT_ANCHOR_MIRROR_PATH`.
 
-**Try:** *"Why did our profit decrease this month?"* · *"Identify products that require restocking."* then *"Increase the price of these products by 5%."* · *"Identify unusual transactions and explain why."* · *"Add a new product … with 12 units in stock and record a $650 freight expense, all as one change."*
-
 ```bash
 cd backend && python -m pytest                 # 358 tests (no API credits needed)
 cd frontend && npx vitest run && npx playwright test
@@ -152,14 +188,7 @@ cd frontend && npx vitest run && npx playwright test
 
 Docker: `docker compose up --build` (image built and health-checked in CI). CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (lint, tests with coverage gate, typecheck, build, image smoke test), green on GitHub Actions.
 
-## Honest limitations
-
-- Live Gemini verification ran on the fallback models `gemini-3.5-flash-lite` / `3.1-flash-lite`; the configured primary was overloaded. LLM output is stochastic, and the live sample is 8 scenarios.
-- Evidence verification is lexical-semantic (metric phrases, entity names, period cues, table headers). Claims without such cues are reported as *numeric-only* rather than verified in meaning.
-- Single-node SQLite with per-process rate limiting. Real-browser tests covered Chromium only.
-- **Live demo:** https://abdullah-code-mcp-business-assistant.hf.space — demo mode with the demo accounts listed under Quick start, answering with real Google Gemini. Free-tier Gemini is sometimes overloaded: the app retries the fallback chain once and otherwise asks you to try again in a moment; a sleeping Space can take about 45 s to wake.
-
-## Project structure
+## 🏛 Architecture & repo map
 
 ```
 backend/   FastAPI app · MCP server & supervised client pool · orchestrator · approvals · audit · analytics · tests (358)
@@ -167,6 +196,34 @@ frontend/  React + TS + Tailwind UI · Vitest + axe · Playwright E2E
 docs/      architecture · security model · API · MCP tool reference · live Gemini transcript · reports · assets
 ```
 
-## License
+| Path | What's inside |
+|---|---|
+| `backend/app/mcp_server/` | The 22 typed MCP tools (official SDK, stdio subprocesses) |
+| `backend/app/mcp_client/` | Supervised MCP pool: probe, respawn, idempotent retry |
+| `backend/app/agent/` | Bounded orchestrator loop + semantic evidence verifier |
+| `backend/app/governance/` | Proposal sealing, separation of duties, exactly-once execution |
+| `backend/app/security/` | Ed25519 identities, HMAC audit chain, signed anchors |
+| `backend/app/domain/` | Analytics: profit variance, aging, anomaly detection |
+| `frontend/src/` | React 19 + TypeScript + Tailwind: chat, approvals, insights, explorer, audit |
+
+## 🔍 Honest limitations
+
+- Live Gemini verification ran on the fallback models `gemini-3.5-flash-lite` / `3.1-flash-lite`; the configured primary was overloaded. LLM output is stochastic, and the live sample is 8 scenarios.
+- Evidence verification is lexical-semantic (metric phrases, entity names, period cues, table headers). Claims without such cues are reported as *numeric-only* rather than verified in meaning.
+- Single-node SQLite with per-process rate limiting. Real-browser tests covered Chromium only.
+- **Live demo:** demo mode with the public demo accounts above, answering with real Google Gemini. Free-tier Gemini is sometimes overloaded: the app retries the fallback chain once and otherwise asks you to try again in a moment; a sleeping Space can take about 45 s to wake.
+
+## 🧭 Roadmap
+
+- [ ] Postgres backend option for multi-node deployments (today: single-node SQLite)
+- [ ] Cross-browser Playwright coverage beyond Chromium
+- [ ] Larger live-Gemini evaluation set beyond the current 8 scenarios
+- [ ] Additional LLM providers behind the same governed tool boundary
+
+## 📄 License
 
 [MIT](LICENSE) © 2026 Abdullah
+
+---
+
+<p align="center"><b>An AI you can actually trust with the books — because trust was never required. The architecture enforces it.</b></p>
