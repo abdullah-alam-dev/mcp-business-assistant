@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 64" width="1200" height="64" role="img" aria-label="Divider: propose, seal, approve, execute, verify">
+<rect width="1200" height="64" fill="#05070f"/>
+<line x1="60" y1="32" x2="1140" y2="32" stroke="#1e293b" stroke-width="2"/>
+<line x1="60" y1="32" x2="1140" y2="32" stroke="#34d399" stroke-width="2" stroke-dasharray="14 22" opacity="0.75"><animate attributeName="stroke-dashoffset" from="72" to="0" dur="1.8s" repeatCount="indefinite"/></line>
+<g font-family="ui-monospace,Menlo,monospace" font-size="12.5" letter-spacing="2.5" fill="#94a3b8" text-anchor="middle">
+<text x="220" y="26">PROPOSE</text><text x="440" y="26">SEAL</text><text x="600" y="26" fill="#6ee7b7">HUMAN APPROVES</text><text x="790" y="26">EXECUTE ONCE</text><text x="1000" y="26">VERIFY</text></g>
+<g fill="#0b1226" stroke="#34d399" stroke-width="1.6">
+<circle cx="220" cy="32" r="6"><animate attributeName="r" values="5;8;5" dur="2.5s" repeatCount="indefinite"/></circle>
+<circle cx="440" cy="32" r="6"><animate attributeName="r" values="5;8;5" dur="2.5s" begin="0.5s" repeatCount="indefinite"/></circle>
+<circle cx="600" cy="32" r="8" fill="#0d3b31"><animate attributeName="r" values="7;11;7" dur="2.5s" begin="1s" repeatCount="indefinite"/></circle>
+<circle cx="790" cy="32" r="6"><animate attributeName="r" values="5;8;5" dur="2.5s" begin="1.5s" repeatCount="indefinite"/></circle>
+<circle cx="1000" cy="32" r="6"><animate attributeName="r" values="5;8;5" dur="2.5s" begin="2s" repeatCount="indefinite"/></circle></g></svg>
