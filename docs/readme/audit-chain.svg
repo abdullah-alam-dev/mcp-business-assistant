@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 190" width="1200" height="190" role="img"><style>text{font-family:Verdana,Geneva,sans-serif}
+@keyframes pulse{0%{opacity:.9;transform:scale(.35)}70%{opacity:0}100%{opacity:0;transform:scale(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes dash{to{stroke-dashoffset:-40}}
+@keyframes sweep{0%{transform:translateX(-350px) skewX(-18deg)}100%{transform:translateX(1400px) skewX(-18deg)}}
+.ring{transform-origin:center;transform-box:fill-box;animation:pulse 2.6s ease-out infinite}
+.blink{animation:blink 1.6s ease-in-out infinite}
+.floaty{animation:floaty 4s ease-in-out infinite}
+.flow{stroke-dasharray:8 8;animation:dash 1.2s linear infinite}
+
+@keyframes link{0%{opacity:.25}18%,100%{opacity:1}}
+.link{animation:link 5.6s ease-in-out infinite}
+</style>
+<rect width="1200" height="190" rx="22" fill="#070d1d"/>
+<text x="60" y="42" font-size="23" font-weight="bold" fill="#f4f7ff">⛓️ THE AUDIT CHAIN — EVERY ACTION, TAMPER-EVIDENT</text>
+<g class="link" style="animation-delay:0.0s"><rect x="110" y="62" width="128" height="72" rx="14" fill="#111c33" stroke="#3ddc97" stroke-width="2"/><text x="174" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#dff7ec">✓ entry 1</text><text x="174" y="118" text-anchor="middle" font-size="13" fill="#7f93b8">HMAC chained</text></g><path d="M238 98 H280" stroke="#ffd166" stroke-width="4" class="flow"/><g class="link" style="animation-delay:0.7s"><rect x="280" y="62" width="128" height="72" rx="14" fill="#111c33" stroke="#3ddc97" stroke-width="2"/><text x="344" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#dff7ec">✓ entry 2</text><text x="344" y="118" text-anchor="middle" font-size="13" fill="#7f93b8">HMAC chained</text></g><path d="M408 98 H450" stroke="#ffd166" stroke-width="4" class="flow"/><g class="link" style="animation-delay:1.4s"><rect x="450" y="62" width="128" height="72" rx="14" fill="#111c33" stroke="#3ddc97" stroke-width="2"/><text x="514" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#dff7ec">✓ entry 3</text><text x="514" y="118" text-anchor="middle" font-size="13" fill="#7f93b8">HMAC chained</text></g><path d="M578 98 H620" stroke="#ffd166" stroke-width="4" class="flow"/><g class="link" style="animation-delay:2.0999999999999996s"><rect x="620" y="62" width="128" height="72" rx="14" fill="#111c33" stroke="#3ddc97" stroke-width="2"/><text x="684" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#dff7ec">✓ entry 4</text><text x="684" y="118" text-anchor="middle" font-size="13" fill="#7f93b8">HMAC chained</text></g><path d="M748 98 H790" stroke="#ffd166" stroke-width="4" class="flow"/><g class="link" style="animation-delay:2.8s"><rect x="790" y="62" width="128" height="72" rx="14" fill="#111c33" stroke="#3ddc97" stroke-width="2"/><text x="854" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#dff7ec">✓ entry 5</text><text x="854" y="118" text-anchor="middle" font-size="13" fill="#7f93b8">HMAC chained</text></g><path d="M918 98 H960" stroke="#ffd166" stroke-width="4" class="flow"/><g class="link" style="animation-delay:3.5s"><rect x="960" y="62" width="128" height="72" rx="14" fill="#111c33" stroke="#3ddc97" stroke-width="2"/><text x="1024" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#dff7ec">✓ entry 6</text><text x="1024" y="118" text-anchor="middle" font-size="13" fill="#7f93b8">HMAC chained</text></g>
+<text x="600" y="172" text-anchor="middle" font-size="15" fill="#7f93b8">358 backend tests · 91% coverage · signed anchors</text></svg>
