@@ -56,6 +56,10 @@
 
 Most "AI + database" demos hand a language model a SQL prompt and hope. This is the opposite bet: a production-grade business assistant built on a **genuine Model Context Protocol architecture**, where the model is treated as *untrusted by design*. It can read through 22 typed tools, explain what it finds with evidence-linked citations, and *propose* changes — but the physics of the system make it impossible for it to change a single row on its own. Every mutation is independently re-validated, signed, and executed only after verified human approval.
 
+<div align="center">
+<img src="docs/readme/tool-constellation.svg" alt="Animated constellation of 22 typed MCP tools lighting in sequence around a human-approval shield" width="100%">
+</div>
+
 ## 🚀 Your first 60 seconds
 
 1. **Open the [live demo](https://abdullah-code-mcp-business-assistant.hf.space)** and sign in as `manager / Manager#2026!`.
@@ -97,6 +101,10 @@ More prompts worth trying: *"Identify unusual transactions and explain why."* ·
 <img src="docs/assets/dashboard.png" width="49%"> <img src="docs/assets/chat-approval.png" width="49%">
 <img src="docs/assets/mobile.png" width="24%"> <img src="docs/assets/login.png" width="49%">
 </details>
+
+<div align="center">
+<img src="docs/readme/approval-seal.svg" alt="Animated approval flow: manager proposes, 403 separation of duties blocks self-approval, ops approves, Ed25519 seal stamps" width="100%">
+</div>
 
 ## 🔌 How it works
 
@@ -147,6 +155,10 @@ sequenceDiagram
 - **Premium UI.** Streaming chat, MCP timeline, approval center with before/after diffs and live staleness checks, period-filtered dashboard, Insights (anomalies, printable reports, simulators), record explorer, audit viewer, light and dark mode, responsive drawers.
 
 More detail: [Architecture](docs/ARCHITECTURE.md) · [Security model and threat assumptions](docs/SECURITY.md) · [HTTP API](docs/API.md)
+
+<div align="center">
+<img src="docs/readme/audit-chain.svg" alt="Animated audit chain: HMAC-chained entries forming one by one, 358 backend tests, 91 percent coverage" width="100%">
+</div>
 
 ## ✅ Proof, not promises
 
